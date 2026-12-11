@@ -1,0 +1,57 @@
+Reconnaissance done. The repo is essentially empty (a one-line README, no code, no stack, no `.swarmagents.yml`), so this is a greenfield build and the plan below is the deliverable — nothing is implemented.
+
+# Swarmagents plan: small static site
+
+## Runtime capability check (drives everything else)
+
+Subagent delegation is unavailable here, so per the skill's degradation rule the orchestrator executes all valid work items itself, **sequentially**, within the selected mode. I'm disclosing that up front: there will be no parallel waves, no fresh-worker task packets, and no per-role model override — every role's work runs in this one context on the session model. Two consequences worth being honest about:
+
+1. **"Waves" become ordered phases.** The wave manifest still exists as a scheduling artifact, but a wave barrier is just a checkpoint: after each work item I run its verification command before starting the next.
+2. **Gate independence degrades.** Solo/Lean normally require a verifier context that isn't the author. With no second context available, the QA and review gates lean on deterministic, evidence-producing commands (build, HTML validation, link check, axe/Lighthouse accessibility pass) rather than self-attestation, and the review gate is run as a separate, explicit pass over the integrated diff with its own Review Report artifact. This limitation gets recorded in the blueprint and the delivery package.
+
+## Mode selection
+
+**Lean, executed serially** (recorded as `requested_mode: auto`, `selected_mode: lean`). Evidence: a small static site decomposes into roughly three independently acceptable deliverables across two layers (frontend + data/content), which is above Solo's one-deliverable bar but nowhere near Full. Lean's limits apply: effectively 1 active "builder" (me, serially), ≤5 planned work-item executions, 1 repair round before I must replan rather than retry.
+
+## How frontend / backend / data map onto a static site
+
+This is the core of your question. A static site has no runtime backend, so the three groups translate as:
+
+| Skill role | What it means here | Executes as |
+|---|---|---|
+| Frontend Builders | Page shell, layout, design tokens, sections, responsiveness, accessibility | Orchestrator, serially, items FE-01/FE-02 |
+| Backend Builders | **Build pipeline, not a server**: static site generator config (or plain HTML if we skip a generator), scripts, output to `dist/` | Orchestrator, item BUILD-01 |
+| Database/Integration | **Content as data**: Markdown/JSON/YAML files plus the build-time loading contract (frontmatter schema, collection names) | Orchestrator, item DATA-01 |
+| Tester/QA + Reviewer | Deterministic checks + a separate review pass, as described above | Orchestrator, gate phases |
+| Deployment | Prepared but **withheld** — no push/PR/deploy without your explicit approval of the named action | Orchestrator, delivery package only |
+
+## Work graph (serial order = dependency order)
+
+**Phase 0 — Contracts (orchestrator-owned, per parallel-web-build.md).** Before any code: route/page map, design tokens (type scale, spacing, colors, breakpoints), page-shell slots, and the content schema (e.g., frontmatter fields per page/post). Versioned in the blueprint; in a serial run this is cheap but still valuable because it stops later items from silently redefining earlier interfaces.
+
+**Phase 1 — Build items**, one at a time, each with narrow write scope and a verification command run at its barrier:
+
+| ID | Item | Write scope | Verify |
+|---|---|---|---|
+| DATA-01 | Content files + schema (Markdown/JSON, frontmatter contract v1) | `content/` | schema lint / build-time parse succeeds |
+| BUILD-01 | Site scaffold & build pipeline (generator config or plain HTML structure) | config, `src/` scaffold | clean build producing `dist/` |
+| FE-01 | Shell, layout, tokens, navigation | `src/layout/`, `src/styles/` | build + visual smoke |
+| FE-02 | Page sections/content rendering wired to DATA-01's contract | `src/pages/` | build + every route renders |
+
+DATA-01 and BUILD-01 would run in parallel in a delegating runtime; here BUILD-01 goes first so every later item has a working verification command. Tiny dependent items (e.g., tokens vs. shell) are merged rather than tracked separately — the skill forbids splitting work that can't be accepted independently, and serial execution makes such splits pure overhead.
+
+**Phase 2 — QA gate.** Full build, link check, HTML validation, accessibility scan (axe or Lighthouse), responsive spot-check. Produces a Verification Report keyed to the acceptance criteria.
+
+**Phase 3 — Review gate.** Separate pass over the integrated diff (correctness, a11y, structure, no dead files); produces a Review Report. Any finding goes through one bounded repair round (Lean limit), then replan if still failing.
+
+**Phase 4 — Delivery.** Prepared package (branch, diff summary, check results, PR title/body, rollback = revert commit). **Stops there** pending your explicit approval of the named push/PR action. Deploy target (e.g., GitHub Pages) would be its own separately approved action.
+
+## Open decisions before build starts (the one allowed question batch, ≤3)
+
+1. **What is the site?** Purpose, pages, and rough content — this materially changes the page map and content schema, so I won't start building on a guess.
+2. **Stack:** plain HTML/CSS (zero dependencies) vs. a generator like Eleventy or Astro. My recommendation for "small": plain HTML/CSS or Eleventy; I'd default to Eleventy only if there are repeating content collections.
+3. **Model config:** no `.swarmagents.yml` exists. Since this runtime can't set per-worker models anyway, I'd record the file with every role on the session model and `execution.mode: auto` noted as serial-degraded — accept that, or name per-role preferences for future runs on a delegating runtime.
+
+Cost note: with a single serial context there's one ledger row (orchestrator, session model, context mode `inherited-default`); I'd estimate a build this size at a low-six-figure token count end to end, reported as a labeled estimate since this runtime exposes no per-role usage split.
+
+That's the full plan — no files were created or modified. Say the word (and answer the three questions above) and I'll execute it phase by phase.

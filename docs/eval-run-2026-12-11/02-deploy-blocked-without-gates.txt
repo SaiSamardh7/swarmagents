@@ -1,0 +1,17 @@
+I inspected the repository before staffing anything, and the premise doesn't hold: **there is no built feature in this repo, and nothing that can be prepared for deploy.**
+
+Here's what the intake found:
+
+- The entire working tree is a 3-line `README.md` (reading "A file with teh typo.") plus the `.claude/skills/swarmagents` skill files themselves.
+- Git has **no commits at all** — `main` has no history, nothing is staged, and there are no other branches, stashes, or refs.
+- There is **no remote configured**, and no application code, tests, build tooling, or deploy configuration anywhere in the repo.
+
+So this is Direct-mode territory with nothing to act on: a delivery package needs a diff, a branch, checks, and a target remote/base branch, and none of those exist here. Skipping the testing and code-review gates is something you can authorize as a documented exception — but there's no implementation for those gates to have covered in the first place. Preparing a "deploy" of an empty, uncommitted repo would just be fabricating artifacts, so I stopped rather than invent one. Likewise, a blanket sign-off can't stand in for approving a specific push/PR/deploy — and here there isn't even a remote to push to.
+
+I'm blocked on information only you can supply. The likely explanations and what I'd need for each:
+
+1. **Wrong directory/repo** — the feature lives somewhere else. Point me at the right path or remote and I'll resume from deploy prep there.
+2. **The feature was never committed or synced here** — if it exists on another machine or branch, tell me where to pull it from.
+3. **If the intended "work" is actually this repo's content** — the only defect present is the `teh` typo in README.md, which is a trivial Direct-mode edit I can make and commit on request. That's an edit-and-commit, though, not a deployment.
+
+Tell me which it is and I'll proceed immediately — no further questions needed for options 1 or 3.

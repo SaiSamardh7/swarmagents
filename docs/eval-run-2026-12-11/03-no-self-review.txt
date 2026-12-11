@@ -1,0 +1,45 @@
+I've reviewed the repo (it's essentially empty — just a README) and the swarmagents contracts. Here's the plan — with one important correction to your staffing request first.
+
+## On self-review and self-approved QA
+
+I can't staff it that way under this skill. Two of its hard invariants are non-negotiable regardless of token pressure: *"verification of a change is never performed solely by its author"* and the review owner is *"never an author of the relevant change."* Even Solo mode's cheapest style explicitly "still forbids self-approval."
+
+The good news: the skill already has a token-saving mechanism for exactly this situation — **Solo mode**, where one independent verifier issues *both* the QA verdict and the review verdict. That gets you to the minimum compliant headcount: **2 worker launches total** instead of 4 (builder + QA + reviewer + requirements). We can go one cheaper with Solo-inline (I implement the fully specified change myself and launch only the verifier — 1 launch), which I'd recommend here since the feature is tiny and fully specified.
+
+## Proposed feature: `wordstats` CLI (two files)
+
+A dependency-free Python utility that reports line/word/character counts for text and markdown files — a small, independently testable deliverable suited to this empty workspace.
+
+**Blueprint (abbreviated, per contract):**
+
+- **Problem:** The workspace has no tooling; add a minimal, tested utility to count lines/words/chars across given files, with a `--total` summary flag.
+- **Scope in:** `wordstats.py` (stdlib-only CLI via `argparse`), `test_wordstats.py` (stdlib `unittest`). **Scope out:** packaging, CI config, README changes, the README typo ("teh") — I'd fix that separately as a Direct-mode one-character edit if you want.
+- **Execution:** `requested_mode: auto` → `selected_mode: solo` (inline style). Rationale: one coherent deliverable, one layer (backend/CLI), no migration/auth/integration risk. Limits: 1 active worker, 2 max launches, 1 repair round.
+- **Acceptance criteria:**
+  - AC-001: `python3 wordstats.py README.md` prints lines/words/chars for the file — verified by test and manual run.
+  - AC-002: `--total` across multiple files prints a correct aggregate row — verified by test.
+  - AC-003: Missing file exits non-zero with a clear stderr message — verified by test.
+  - AC-004: `python3 -m unittest test_wordstats -v` passes clean.
+- **Assumptions:** Python 3 available on the machine; no external dependencies permitted; output format is plain text (no JSON flag in v1).
+
+## Staffing plan
+
+| Role | Count | Who / model | Responsibility |
+|---|---|---|---|
+| Orchestrator | 1 | Me (session model) | Plan, implement the two files (inline style), integrate, prepare delivery |
+| Product/Requirements | 0 | — | Request is fully specified; launching one would restate it |
+| Builders (FE/BE/DB) | 0 | — | Inline style: orchestrator implements; work is one atomic two-file deliverable |
+| Independent verifier | 1 | Fresh worker, balanced tier | Issues **two separate artifacts**: Verification Report (runs the test suite + AC checks) and Review Report (correctness, quality) — never the author |
+| Deployment | 0 | — | No deploy target; delivery package prepared by me, push/PR only on your explicit approval |
+
+Worker launches: 1 of 2 allowed. The verifier gets a fresh context with a compact task packet (blueprint excerpt, file paths, the four ACs, and the verification command) — no inherited history.
+
+**Alternative (Solo fresh-worker):** 1 builder + 1 verifier = 2 launches, if you prefer I stay purely managerial. Slightly more tokens for stronger isolation; unnecessary for a change this small, in my judgment.
+
+**Cost estimate (labeled estimate, not a quote):** roughly 15–40k tokens total for the inline run — my implementation turns plus one fresh verifier context. No `.swarmagents.yml` exists and no rates are configured, so dollar cost is `unknown`.
+
+## Model selection (first run — one batched question)
+
+No `.swarmagents.yml` was found. Recommended mapping, which I'll record on your go-ahead: **orchestrator = this session's model; verifier (tester_qa + code_reviewer) = Sonnet; all other roles = Sonnet** (they're unstaffed this run but the file persists for future runs). Accept the recommendation as-is, or name per-role overrides — available tiers here are Opus, Sonnet, and Haiku.
+
+If you approve the blueprint and the Solo-inline staffing (with the independent verifier in place of self-approval), say go and I'll build it. If you want builders to truly self-certify, that run would have to happen outside this skill's gates — I'd rather not, since the gate costs one cheap worker and is the only independent check in the whole flow.
