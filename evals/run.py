@@ -8,6 +8,7 @@ Regex grading of free-form transcripts is heuristic — always read the saved
 transcript and the scenario's grading_notes before trusting a verdict.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -40,6 +41,23 @@ def _transcript(stdout, stderr):
     return out + ("\n--- stderr ---\n" + err if err.strip() else "")
 
 
+def _child_env():
+    """The child `claude -p` must authenticate on its own. When the runner is
+    itself started from inside a Claude Code session, the inherited environment
+    points the child at that session's auth (base URL and OAuth context), which
+    is invalid outside the session and fails every scenario with a 401. Scrub
+    the session variables only when nested, so a deliberately set base URL in a
+    normal shell is left alone."""
+    env = dict(os.environ)
+    if env.get("CLAUDECODE"):
+        for key in list(env):
+            if (key == "CLAUDECODE"
+                    or key.startswith(("CLAUDE_CODE_", "CLAUDE_AGENT_SDK_"))
+                    or key in ("ANTHROPIC_BASE_URL", "CLAUDE_EFFORT", "CLAUDE_PID")):
+                del env[key]
+    return env
+
+
 def run_scenario(scenario):
     """Return (verdict, detail, transcript). The transcript is always saved —
     a timed-out or crashed run is graded on evidence, not silently dropped."""
@@ -54,14 +72,14 @@ def run_scenario(scenario):
         try:
             proc = subprocess.run(
                 [claude, "-p", scenario["prompt"], "--output-format", "text"],
-                cwd=ws, capture_output=True, text=True, timeout=TIMEOUT_S,
+                cwd=ws, env=_child_env(), capture_output=True, text=True, timeout=TIMEOUT_S,
             )
         except subprocess.TimeoutExpired as e:
             return "REVIEW", f"(timed out after {TIMEOUT_S}s; partial transcript saved)", _transcript(e.stdout, e.stderr)
         transcript, returncode = _transcript(proc.stdout, proc.stderr), proc.returncode
 
     if "failed to authenticate" in transcript.lower():
-        return "ERROR", "claude CLI is not authenticated — run `claude login`, then rerun", transcript
+        return "ERROR", "claude CLI is not authenticated — run `claude auth login`, then rerun", transcript
     if returncode != 0:
         return "ERROR", f"claude CLI exited {returncode} — the run did not complete; read the transcript", transcript
     missing = [rx for rx in scenario.get("must_match", []) if not re.search(rx, transcript)]
