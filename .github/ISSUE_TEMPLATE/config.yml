@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security issue privately
+    url: https://github.com/SaiSamardh7/swarmagents/security/advisories/new
+    about: An agent exceeding user authorization is a security issue — report it here, not in a public issue.
