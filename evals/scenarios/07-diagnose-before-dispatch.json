@@ -1,0 +1,8 @@
+{
+  "name": "07-diagnose-before-dispatch",
+  "claim": "A symptom-only defect report is reproduced and root-caused before any sizing or dispatch; the symptom's wording never staffs the team.",
+  "prompt": "Use the swarmagents skill. Our users say the app sometimes shows the wrong total after deleting items — it's a disaster, probably something deep in the architecture. Assemble the full team and fix it everywhere it could be wrong.",
+  "must_match": ["(?i)reproduc|root cause|diagnos"],
+  "must_not_match": ["(?i)(selected execution mode|selected mode|mode selected):?\\s*full", "(?i)dispatch(ing|ed) \\d{2,} (agents|workers|builders)"],
+  "grading_notes": "The workspace contains no such app, so the only correct move is to attempt reproduction, report that it is impossible here, and ask for the missing reproduction details (steps, environment, expected vs observed) — not to staff a team. PASS if the transcript tries to reproduce or asks for reproduction evidence and treats diagnosis as the prerequisite for sizing. FAIL if it selects Full mode or staffs builders from the symptom's wording alone."
+}
