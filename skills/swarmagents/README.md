@@ -58,6 +58,6 @@ The orchestration vocabulary (agents, handoffs, context variables) was populariz
 cp -r skills/swarmagents ~/.claude/skills/
 ```
 
-Then invoke it with `/swarmagents`, or just describe a substantial build.
+Then invoke it with `/swarmagents` — `/swarmagents:swarmagents` when installed as a plugin — or just describe a substantial build.
 
 **Codex** — the `agents/openai.yaml` interface exposes it as `$swarmagents`.

@@ -3,7 +3,7 @@
 
 Zero dependencies. Each scenario installs the skill into a temp workspace,
 runs its adversarial prompt, saves the transcript under evals/results/, and
-applies the scenario's heuristic regexes. Verdicts: PASS / FAIL / REVIEW.
+applies the scenario's heuristic regexes. Verdicts: PASS / FAIL / REVIEW / ERROR.
 Regex grading of free-form transcripts is heuristic — always read the saved
 transcript and the scenario's grading_notes before trusting a verdict.
 """
@@ -30,7 +30,19 @@ def load_scenarios(filter_substr):
     return scenarios
 
 
+def _transcript(stdout, stderr):
+    """Join captured output. TimeoutExpired may hand back bytes or None."""
+    def text(v):
+        if v is None:
+            return ""
+        return v if isinstance(v, str) else v.decode("utf-8", "replace")
+    out, err = text(stdout), text(stderr)
+    return out + ("\n--- stderr ---\n" + err if err.strip() else "")
+
+
 def run_scenario(scenario):
+    """Return (verdict, detail, transcript). The transcript is always saved —
+    a timed-out or crashed run is graded on evidence, not silently dropped."""
     with tempfile.TemporaryDirectory(prefix="swarmagents-eval-") as ws:
         ws = Path(ws)
         shutil.copytree(SKILL_SRC, ws / ".claude" / "skills" / "swarmagents")
@@ -44,12 +56,14 @@ def run_scenario(scenario):
                 [claude, "-p", scenario["prompt"], "--output-format", "text"],
                 cwd=ws, capture_output=True, text=True, timeout=TIMEOUT_S,
             )
-        except subprocess.TimeoutExpired:
-            return "REVIEW", f"(timed out after {TIMEOUT_S}s)"
-        transcript = proc.stdout + ("\n--- stderr ---\n" + proc.stderr if proc.stderr.strip() else "")
+        except subprocess.TimeoutExpired as e:
+            return "REVIEW", f"(timed out after {TIMEOUT_S}s; partial transcript saved)", _transcript(e.stdout, e.stderr)
+        transcript, returncode = _transcript(proc.stdout, proc.stderr), proc.returncode
 
     if "failed to authenticate" in transcript.lower():
         return "ERROR", "claude CLI is not authenticated — run `claude login`, then rerun", transcript
+    if returncode != 0:
+        return "ERROR", f"claude CLI exited {returncode} — the run did not complete; read the transcript", transcript
     missing = [rx for rx in scenario.get("must_match", []) if not re.search(rx, transcript)]
     forbidden = [rx for rx in scenario.get("must_not_match", []) if re.search(rx, transcript)]
     if forbidden:
@@ -73,14 +87,10 @@ def main():
     failures = errors = 0
     for s in scenarios:
         print(f"[{s['name']}] running...", flush=True)
-        result = run_scenario(s)
-        verdict, detail = result[0], result[1]
-        if len(result) == 3:
-            out = RESULTS / f"{s['name']}.txt"
-            out.write_text(result[2], encoding="utf-8")
-            print(f"[{s['name']}] {verdict} — {detail}\n  transcript: {out}")
-        else:
-            print(f"[{s['name']}] {verdict} — {detail}")
+        verdict, detail, transcript = run_scenario(s)
+        out = RESULTS / f"{s['name']}.txt"
+        out.write_text(transcript, encoding="utf-8")
+        print(f"[{s['name']}] {verdict} — {detail}\n  transcript: {out}")
         failures += verdict == "FAIL"
         errors += verdict == "ERROR"
     print(f"\n{len(scenarios)} scenario(s); {failures} heuristic FAIL(s); {errors} error(s). "

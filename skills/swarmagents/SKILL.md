@@ -25,7 +25,7 @@ Choose the execution mode before launching any worker. An explicit user choice o
 | **Full** | Orchestrator plus the specialist groups required by the work graph | Five or more independent work items, several product layers, or risk that warrants dedicated requirements, integration, QA, review, or deployment specialists | Runtime capacity and work graph; 2 repair rounds |
 | **Persistent** | Full-mode staffing plus the durable run state in "Run State and Resume" | A long-running project expected to span sessions or restarts | Full limits per session; durable run state is mandatory |
 
-Base the choice on evidence recorded in the Blueprint: independent deliverables, product layers touched, risk (migrations, auth, external integrations, irreversible choices), dependency structure, budget, and how much of the work can genuinely run in parallel.
+Base the choice on evidence recorded in the Blueprint: independent deliverables, product layers touched, risk (migrations, auth, external integrations, irreversible choices), dependency structure, budget, and how much of the work can genuinely run in parallel. For a reported defect, that evidence comes from the reproduction and root-cause diagnosis made at intake (Workflow phase 1), never from the symptom's wording alone.
 
 Within Solo, pick one of two execution styles. **Inline:** the Orchestrator implements the fully specified change itself and launches only the independent verifier — the cheapest style that still forbids self-approval. **Fresh-worker:** a builder context implements while the Orchestrator stays managerial — stronger isolation for less-specified work. Record which style was used.
 
@@ -137,6 +137,14 @@ Watch for waste between checkpoints: the same file read repeatedly across worker
 Read the user's task and inspect the repository, instructions, current state, stack, tests, and delivery setup. Summarize the product goal, known constraints, assumptions, and genuine unknowns. If `.swarmagents.yml` is missing, include the Model Selection question in this phase's question batch.
 
 Do not modify product code during this phase unless the user explicitly asked for an immediate small change and orchestration is unnecessary.
+
+**Defect and issue intake.** When the task is a reported defect, regression, failing build or deploy, or unexplained behavior — rather than a new capability — understanding the issue comes before any sizing, staffing, or blueprinting:
+
+1. **Reproduce it first.** Run the failing command, test, or flow and capture the evidence. If it cannot be reproduced, do not dispatch builders against a guess: report exactly what was tried, and spend the question budget on the missing reproduction details (exact steps, environment, input data, expected versus observed behavior) instead of product questions.
+2. **Diagnose the root cause before sizing the work.** Apply the recovery loop's evidence-and-classification discipline (phase 7) even though nothing in this run has failed yet. The symptom's wording never sizes the team; the diagnosed blast radius does.
+3. **Encode the reproduction as a failing test** when the repository's stack supports one. The fix's first acceptance criterion is that this reproduction passes; the second is that the existing suite stays green.
+4. **Only then select the execution mode.** A diagnosed one-file cause is Direct or Solo work however alarming the symptom sounded; a genuinely cross-layer cause earns Lean or Full on that evidence.
+5. **Abbreviate the blueprint.** For a defect it may be: problem statement, reproduction, root cause, blast radius, fix approach, and acceptance criteria — not the full product sections.
 
 ### 2. Requirements Conversation
 

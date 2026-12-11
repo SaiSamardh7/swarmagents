@@ -1,0 +1,41 @@
+# Sample .swarmagents.yml — copy to your repository root as `.swarmagents.yml`.
+#
+# The orchestrator writes this file itself on its first run in a project, from
+# your answers to one batched model-selection question. Copy this sample only if
+# you would rather set the values up front. Every key is optional; anything you
+# leave out uses the documented default for the selected execution mode.
+#
+# Full semantics: skills/swarmagents/SKILL.md ("Model Selection", "Context
+# routing and cost") and skills/swarmagents/references/model-routing-and-cost.md.
+
+models:
+  # Model ids exactly as your platform names them. The orchestrator offers the
+  # models your runtime can actually run; it never invents one. If the runtime
+  # cannot set a model per worker, it says so and runs everything on the
+  # session model — this file still records the preference for when it can.
+  orchestrator: null            # strongest tier for Full/recovery; balanced for Solo/Lean
+  product_requirements: null    # balanced
+  frontend: null                # balanced
+  backend: null                 # balanced
+  database_integration: null    # balanced
+  tester_qa: null               # balanced; helpers may drop a tier
+  code_reviewer: null           # match strength to diff risk — last gate before delivery
+  deployment: null              # balanced; the approval gate is the safety mechanism
+
+execution:
+  mode: auto                    # auto|direct|solo|lean|full|persistent
+  optimize_for: balanced        # cost|speed|quality|balanced|budget
+  prefer_fresh_workers: true    # compact task packets instead of full-history forks
+  allow_inherited_forks: false
+  max_active_workers: auto      # mode default unless you set a lower cap
+  max_worker_launches: auto     # mode default unless you set a lower cap
+  max_repair_rounds: auto       # solo/lean: 1; full: 2
+
+cost_reporting:
+  enabled: true
+  currency: USD
+  token_budget: null            # e.g. 500000 — null means no ceiling
+  cost_budget: null             # e.g. 5.00
+  checkpoints_percent: [50, 80, 100]
+  on_budget_exhausted: ask      # ask|hard-stop
+  rates: {}                     # keyed by actual runtime model id; never guessed

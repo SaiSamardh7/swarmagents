@@ -25,6 +25,8 @@ cp -r skills/swarmagents ~/.claude/skills/
 
 **Codex:** [`agents/openai.yaml`](skills/swarmagents/agents/openai.yaml) exposes it as `$swarmagents`.
 
+Invoke it as `/swarmagents:swarmagents` when installed as a plugin, or `/swarmagents` when copied in manually — or just describe a substantial build. Per-role models and budgets are recorded in `.swarmagents.yml` on the first run in a project; [`.swarmagents.example.yml`](.swarmagents.example.yml) documents every key if you would rather set them up front.
+
 ## Usage
 
 Describe a substantial build — the orchestrator takes it from there:
@@ -107,7 +109,7 @@ Full operating instructions live in [SKILL.md](skills/swarmagents/SKILL.md); thi
 
 `Requirements → Plan → Build Frontend/Backend/Data in parallel → Integrate → Test → Review → Deploy → Verify`
 
-1. **Intake & reconnaissance** — inspect the repo before asking questions the code can answer.
+1. **Intake & reconnaissance** — inspect the repo before asking questions the code can answer; a reported defect is reproduced and root-caused here, before anything is sized or staffed.
 2. **Requirements** — at most three batched, decision-relevant questions; inferable details become recorded assumptions.
 3. **Blueprint** — testable scope and acceptance criteria, surfaced before implementation.
 4. **Mode, work graph & staffing** — select Solo, Lean, or Full; then create contract-bound items with dependencies, ownership, budgets, and verification commands.
@@ -118,6 +120,8 @@ Full operating instructions live in [SKILL.md](skills/swarmagents/SKILL.md); thi
 ## Contracts
 
 Nine structured documents carry every handoff ([references/contracts.md](skills/swarmagents/references/contracts.md)): Blueprint, Work Item, Parallel Wave Manifest, Worker Result, Agent Cost Ledger, Manager Recovery Record, Verification Report, Review Report, and Delivery Approval Package. Model selection, fresh-versus-fork routing, and the final cost table follow [references/model-routing-and-cost.md](skills/swarmagents/references/model-routing-and-cost.md). Web builds additionally follow the wave decomposition in [references/parallel-web-build.md](skills/swarmagents/references/parallel-web-build.md).
+
+Two zero-dependency helpers ship in [`tools/`](tools/): `validate_config.py` checks a project's `.swarmagents.yml` against the schema (CI keeps the committed sample valid), and `export_run_report.py` renders a `.swarmagents/runs/<run-id>/` directory into one shareable markdown report, verifying done-artifact hashes.
 
 The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) explains how swarmagents differs from gstack, Oh My Claude Code, Superpowers, Ruflo, and AWS CLI Agent Orchestrator, including which tool is stronger for each use case. The [benchmark plan](docs/benchmark-plan.md) preregisters the task suite, metrics, and targets any performance claim must clear, and the [roadmap](docs/roadmap.md) is honest about which ideas need real software (dashboard, durable runtime, provider adapters) rather than skill text.
 
@@ -131,7 +135,7 @@ The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) ex
 
 # Evaluations
 
-Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships six scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection — with a zero-dependency headless runner and honest heuristic grading. Free structure tests in [`tests/`](tests/) run in CI on every push.
+Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships seven scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis — with a zero-dependency headless runner and honest heuristic grading. Free structure tests in [`tests/`](tests/) run in CI on every push.
 
 ## Benchmark results
 
@@ -144,7 +148,7 @@ The full ten-task suite has been executed against an unconditional-swarm baselin
 | Measured worker tokens | **1,212,691** | 3,376,077 |
 | Recovery rounds | **2** | 5 |
 
-Same outcomes at **64% fewer worker tokens** (54.7% on the seven hardest tasks — inside the preregistered 40–60% target band). Four of the swarm's five recovery rounds were cross-worker coordination artifacts — an HTML/CSS selector mismatch, dead CSS written against hooks a sibling never created, duplicated aggregation logic between parallel module builders, a validation gap neither of two builders owned — while the adaptive arm's single-owner builds produced zero. The quality gates earned their cost in *both* arms (both reviewers caught real migration-safety defects); the extra builders and requirements agents did not. Caveats apply and are stated in the results doc: one campaign, n=1 per cell, same-session arms, self-authored graders — and this is adaptive-vs-unconditional orchestration, **not** a cross-tool comparison, so no universal-winner claim.
+Same outcomes at **64% fewer worker tokens** (54.7% on the seven hardest tasks — inside the preregistered 40–60% target band). Four of the swarm's five recovery rounds were cross-worker coordination artifacts — an HTML/CSS selector mismatch, dead CSS written against hooks a sibling never created, duplicated aggregation logic between parallel module builders, a validation gap neither of two builders owned — while the adaptive arm's single-owner builds produced zero. The quality gates earned their cost in *both* arms (both reviewers caught real migration-safety defects); the extra builders and requirements agents did not. CI re-runs every committed grader against the committed run outputs and re-sums the raw traces on every push, so this scoreboard cannot silently drift from the evidence. Caveats apply and are stated in the results doc: one campaign, n=1 per cell, same-session arms, self-authored graders — and this is adaptive-vs-unconditional orchestration, **not** a cross-tool comparison, so no universal-winner claim.
 
 # Proof, not promises
 
@@ -157,6 +161,10 @@ Use it for substantial app and website work that benefits from parallel builders
 ## Security model
 
 Skills are instructions your agent follows, so authorization boundaries matter: every external mutation stays behind an explicit, per-action user approval, and workers can never grant themselves authority. Details in [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) — zero dependencies, and every behavioral claim needs a committed proof (test, scenario, or trace).
 
 ## License
 
