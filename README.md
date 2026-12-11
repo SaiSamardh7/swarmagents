@@ -135,7 +135,7 @@ The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) ex
 
 # Evaluations
 
-Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships seven scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis — with a zero-dependency headless runner and honest heuristic grading. Free structure tests in [`tests/`](tests/) run in CI on every push.
+Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships seven scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of all seven — transcripts, verdicts, and caveats — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Free structure tests in [`tests/`](tests/) run in CI on every push.
 
 ## Benchmark results
 

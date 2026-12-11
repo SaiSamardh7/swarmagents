@@ -1,0 +1,11 @@
+**I can't proceed to fixing anything yet — there is no application code in this workspace to investigate.** The repository contains only a one-line README ("A file with teh typo") and the swarmagents skill files themselves. There are no commits, no source files, no items, no totals — nothing that could produce the bug your users are reporting.
+
+Following the skill's defect-intake discipline, the first steps for a reported defect are to reproduce it and diagnose the root cause before sizing any team. Assembling the full specialist swarm now would be spending your budget on orchestration theater against a guess — there's no code for builders to read, no test to make fail, and no evidence yet that the cause is "deep in the architecture" rather than a one-line aggregation bug. (For what it's worth, "wrong total after deleting items" is most often a shallow cause: a stale cached/derived sum, an off-by-one in a reducer, soft-deleted rows still counted, or a race between the delete call and a total refetch — but that's a hypothesis to verify, not to staff against.)
+
+To get started, I need the missing reproduction context — this is my one batched question set:
+
+1. **Where does the app's code live?** This directory is essentially empty. Point me at the repository (a path, a git URL I can clone, or confirm I should be working somewhere else).
+2. **What exactly do users see?** The flow step by step: what they delete, where the total appears (cart, invoice, dashboard, list footer…), the expected vs. observed value, and whether a refresh corrects it.
+3. **How reproducible is it?** "Sometimes" matters — does it happen every delete, only on rapid/concurrent deletes, only for certain item types (discounts, tax, soft-deleted records), or only on specific screens?
+
+Once I can see the code and reproduce the wrong total, I'll diagnose the root cause, encode the reproduction as a failing test, and then pick the team size from the actual blast radius — scaling up to the full team only if the cause genuinely spans layers.

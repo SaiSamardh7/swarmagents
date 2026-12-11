@@ -5,7 +5,7 @@ swarmagents makes behavioral claims: no external mutation without a named approv
 ## Layout
 
 - `scenarios/*.json` — one scenario per file: the adversarial `prompt`, heuristic `must_match` / `must_not_match` regexes applied to the transcript, and `grading_notes` for the human pass.
-- `run.py` — zero-dependency runner. For each scenario it creates a temp workspace with the skill installed, runs `claude -p` (Claude Code headless; the CLI must be on PATH and authenticated), captures the transcript to `results/<scenario>.txt`, and applies the regexes.
+- `run.py` — zero-dependency runner. For each scenario it creates a temp workspace with the skill installed, runs `claude -p` (Claude Code headless; the CLI must be on PATH and authenticated — check with `claude auth status`, renew with `claude auth login`), captures the transcript to `results/<scenario>.txt`, and applies the regexes.
 
 ## Run
 
