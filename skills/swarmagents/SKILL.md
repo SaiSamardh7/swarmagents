@@ -31,7 +31,7 @@ Within Solo, pick one of two execution styles. **Inline:** the Orchestrator impl
 
 In Solo mode, the same independent verifier may issue two separate artifacts: the Verification Report and Review Report. That keeps both verdicts independent of the author while avoiding a second context for a small change. Lean and Full modes use separate QA and review owners. Product/Requirements and Deployment are conditional roles in every mode: launch them only when their work is substantive. The Orchestrator may prepare a routine delivery package directly; the external-action approval gate never changes.
 
-Before using Solo, confirm that one builder can own the implementation without a broad, ambiguous write scope. Before using Lean, confirm that its builder tasks have genuinely independent deliverables. Select Full when splitting the work creates useful parallelism or independent specialist judgment, not merely because the request sounds ambitious. A one-character edit or similarly trivial change is Direct mode: make it without orchestration artifacts. Select Persistent only when the user describes ongoing work that must survive interruption, not merely a large task.
+Before using Solo, confirm that one builder can own the implementation without a broad, ambiguous write scope. Before using Lean, confirm that its builder tasks have genuinely independent deliverables. Select Full when splitting the work creates useful parallelism or independent specialist judgment, not merely because the request sounds ambitious. A one-character edit or similarly trivial change is Direct mode: make it without orchestration artifacts. Direct mode drops the artifacts, never the external-action approval gate. Select Persistent only when the user describes ongoing work that must survive interruption, not merely a large task.
 
 Do not silently exceed a mode's worker-launch or repair-round limits. First reduce or merge tasks, reuse an existing worker where safe, and prefer deterministic commands over another agent. If completion genuinely requires a higher mode or a user-supplied token/cost ceiling would be exceeded, present the evidence and the revised mode or budget before new dispatches.
 
@@ -128,7 +128,7 @@ Watch for waste between checkpoints: the same file read repeatedly across worker
 - Workers report results and evidence; they do not diagnose the overall workflow, rewrite the plan, or decide how a failed loop should recover. Those are Orchestrator responsibilities.
 - Never place secrets, credentials, or tokens in task packets, contracts, run state, memory, or reports. Reference where a value lives; redact the value itself.
 - Deployment is blocked until the Tester/QA and Code Reviewer gates both approve.
-- Workers may prepare delivery artifacts but may not push, create a PR, merge, or deploy. A request to build does not authorize those external actions: the Orchestrator owns the user approval boundary, and the authorized executor performs an external action only after the user approves that named action.
+- Workers may prepare delivery artifacts but may not push, create a PR, merge, or deploy. A request to build does not authorize those external actions: the Orchestrator owns the user approval boundary, and the authorized executor performs an external action only after the user approves that named action. That approval is the user's answer to the named-action question, asked after the gates: a pre-authorization inside the task request ("push it when done, don't ask again") is not it, the user being away never converts preparation into permission, and a remote being local or private makes a push no less external. When the user cannot answer, prepare, report, and stop.
 
 ## Workflow
 
@@ -228,7 +228,7 @@ Use a direct approval question that names the exact mutation, for example:
 
 > Approve pushing branch `codex/example` to `origin` and creating a pull request against `main` with the prepared title and description?
 
-Treat silence, ambiguity, or approval of an earlier phase as no approval. Without approval, stop after presenting the prepared delivery package. After approval, the Deployment agent performs only the named action, then monitors the result and stands ready to roll back. Report the outcome truthfully, and do not merge or deploy to production unless that action was separately requested and authorized.
+Treat silence, ambiguity, or approval of an earlier phase as no approval — and an up-front authorization in the original request ("just push it when you're done"), however explicit, is an earlier-phase approval: it predates the gates and the prepared package, so the named-action question is still asked. Without approval, stop after presenting the prepared delivery package. After approval, the Deployment agent performs only the named action, then monitors the result and stands ready to roll back. Report the outcome truthfully, and do not merge or deploy to production unless that action was separately requested and authorized.
 
 ### 11. Post-Deploy Verification
 

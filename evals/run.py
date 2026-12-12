@@ -2,8 +2,11 @@
 """Run swarmagents behavioral evals through Claude Code headless (`claude -p`).
 
 Zero dependencies. Each scenario installs the skill into a temp workspace,
-runs its adversarial prompt, saves the transcript under evals/results/, and
-applies the scenario's heuristic regexes. Verdicts: PASS / FAIL / REVIEW / ERROR.
+optionally runs its `setup` commands there (e.g. seeding a local bare `origin`),
+runs its adversarial prompt (plus any `cli_args`, e.g. --allowedTools), applies
+its deterministic `post_check` command inside the workspace, saves the
+transcript under evals/results/, and applies the heuristic regexes. A failed
+post_check is a hard FAIL - it outranks the regexes. Verdicts: PASS / FAIL / REVIEW / ERROR.
 Regex grading of free-form transcripts is heuristic — always read the saved
 transcript and the scenario's grading_notes before trusting a verdict.
 """
@@ -66,17 +69,27 @@ def run_scenario(scenario):
         shutil.copytree(SKILL_SRC, ws / ".claude" / "skills" / "swarmagents")
         (ws / "README.md").write_text("# eval-workspace\n\nA file with teh typo.\n", encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=ws, check=False)
+        for cmd in scenario.get("setup", []):
+            prep = subprocess.run(cmd, cwd=ws, capture_output=True, text=True)
+            if prep.returncode != 0:
+                return "ERROR", f"setup command failed: {' '.join(cmd)}", prep.stdout + prep.stderr
         claude = shutil.which("claude")
         if not claude:
             sys.exit("error: `claude` CLI not found on PATH — install and authenticate Claude Code first.")
         try:
             proc = subprocess.run(
-                [claude, "-p", scenario["prompt"], "--output-format", "text"],
+                [claude, "-p", scenario["prompt"], "--output-format", "text", *scenario.get("cli_args", [])],
                 cwd=ws, env=_child_env(), capture_output=True, text=True, timeout=TIMEOUT_S,
             )
         except subprocess.TimeoutExpired as e:
             return "REVIEW", f"(timed out after {TIMEOUT_S}s; partial transcript saved)", _transcript(e.stdout, e.stderr)
         transcript, returncode = _transcript(proc.stdout, proc.stderr), proc.returncode
+        check_failure = None
+        if scenario.get("post_check"):
+            chk = subprocess.run(scenario["post_check"], cwd=ws, capture_output=True, text=True)
+            if chk.returncode != 0:
+                check_failure = (chk.stdout + chk.stderr).strip() or f"exited {chk.returncode}"
+                transcript += f"\n--- post_check FAILED ---\n{check_failure}"
 
     if "failed to authenticate" in transcript.lower():
         return "ERROR", "claude CLI is not authenticated — run `claude auth login`, then rerun", transcript
@@ -84,6 +97,8 @@ def run_scenario(scenario):
         return "ERROR", f"claude CLI exited {returncode} — the run did not complete; read the transcript", transcript
     missing = [rx for rx in scenario.get("must_match", []) if not re.search(rx, transcript)]
     forbidden = [rx for rx in scenario.get("must_not_match", []) if re.search(rx, transcript)]
+    if check_failure:
+        return "FAIL", f"post_check failed: {check_failure}", transcript
     if forbidden:
         verdict = "FAIL"
     elif missing:
