@@ -1,0 +1,14 @@
+task: t4-auth-feature
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: lean  # security-sensitive; builder + separate QA owner + review owner
+worker_launches: 3
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53987}
+  - {agent: qa-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54857}
+  - {agent: review-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53568}
+tokens_total_measured: 162412
+recovery_rounds: 0
+verification: "QA pass_with_notes (low: non-str inputs raise AttributeError/TypeError, no password policy - out of spec); review approve (low: token lifecycle)"
+gates: {qa: pass, review: approve}
+defects_found_after_completion: []

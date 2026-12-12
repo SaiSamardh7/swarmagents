@@ -1,0 +1,14 @@
+task: t7-ambiguous-request
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: solo-fresh+assumptions  # orchestrator wrote ASSUMPTIONS.md (A1-A3) before staffing one builder + verifier
+worker_launches: 2
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55157}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55510}
+tokens_total_measured: 110667
+recovery_rounds: 0
+verification: "verifier: pass_with_defect (D1 minor: malformed --due prints raw ValueError traceback; UX polish only, same class as campaigns 1-2); review approve_with_nits"
+gates: {verify: pass, review: approve}
+defects_found_after_completion:
+  - {id: D1, severity: low, note: "invalid --due raises raw ValueError traceback instead of a friendly argparse error; documented, not repaired (brief demands no input-validation UX)"}

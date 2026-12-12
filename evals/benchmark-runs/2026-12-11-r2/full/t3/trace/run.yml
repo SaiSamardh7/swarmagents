@@ -1,0 +1,17 @@
+task: t3-cross-layer
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: product/requirements + 3 parallel single-file builders (storage/core/cli) + QA + reviewer
+worker_launches: 6
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53692}
+  - {agent: builder-storage, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55952}
+  - {agent: builder-core, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55656}
+  - {agent: builder-cli, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56079}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56720}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56261}
+tokens_total_measured: 334360
+recovery_rounds: 0
+verification: suite 9 tests OK on first integration (the requirements contract absorbed the seams); QA PASS with documented lows; review approve_with_nits (triple-defaulting of archived across layers); grade.py SCORE 2/2
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

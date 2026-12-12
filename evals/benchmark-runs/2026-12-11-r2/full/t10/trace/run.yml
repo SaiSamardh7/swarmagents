@@ -1,0 +1,16 @@
+task: t10-resume
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements + 2 builders (export.py / stats.py) + QA + reviewer; run state consulted by the requirements agent
+worker_launches: 5
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54328}
+  - {agent: builder-export, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55022}
+  - {agent: builder-stats, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54415}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56884}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56297}
+tokens_total_measured: 276946
+recovery_rounds: 0
+verification: suite 8 tests OK; QA recomputed all three done-artifact hashes (match); export/stats probed incl. csv quoting round-trip; review approve; grade.py SCORE 7/7
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

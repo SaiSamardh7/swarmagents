@@ -9,13 +9,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "evals" / "benchmark-fixtures"
-RUNS = ROOT / "evals" / "benchmark-runs" / "2026-11-27-slice"
+RUNS_ROOT = ROOT / "evals" / "benchmark-runs"
 
-# Published in README.md and docs/benchmark-results-2026-11-27-slice.md.
+# Published in README.md, docs/benchmark-results-2026-11-27-slice.md,
+# and docs/benchmark-results-2026-12-11-n3.md. Same graders for every campaign.
 CLAIMED_SCORES = {1: "11/11", 2: "2/2", 3: "2/2", 4: "2/2", 5: "2/2",
                   6: "9/9", 7: "5/5", 8: "7/7", 9: "4/4", 10: "7/7"}
-CLAIMED_TOTALS = {"adaptive": (20, 1_212_691, 2),   # launches, worker tokens, recoveries
-                  "full": (55, 3_376_077, 5)}
+# campaign -> arm -> (launches, worker tokens, recoveries)
+CLAIMED_TOTALS = {
+    "2026-11-27-slice": {"adaptive": (20, 1_212_691, 2),
+                         "full": (55, 3_376_077, 5)},
+    "2026-12-11-r2": {"adaptive": (18, 985_366, 0),
+                      "full": (52, 2_884_479, 2)},
+    "2026-12-11-r3": {"adaptive": (18, 984_873, 0),
+                      "full": (51, 2_824_836, 1)},
+}
 
 
 def fixture_dir(n):
@@ -29,27 +37,28 @@ class TestGraderReproduction(unittest.TestCase):
     must return the exact score the scoreboard claims."""
 
     def test_graders_reproduce_published_scores(self):
-        for arm in ("adaptive", "full"):
-            for n, want in CLAIMED_SCORES.items():
-                with self.subTest(arm=arm, task=f"t{n}"):
-                    grader = fixture_dir(n) / "grade.py"
-                    workdir = RUNS / arm / f"t{n}"
-                    proc = subprocess.run(
-                        [sys.executable, "-I", str(grader), str(workdir)],
-                        capture_output=True, text=True, timeout=120,
-                    )
-                    output = proc.stdout + proc.stderr
-                    self.assertEqual(proc.returncode, 0, output)
-                    self.assertIn(f"SCORE {want}", proc.stdout, output)
+        for campaign in CLAIMED_TOTALS:
+            for arm in ("adaptive", "full"):
+                for n, want in CLAIMED_SCORES.items():
+                    with self.subTest(campaign=campaign, arm=arm, task=f"t{n}"):
+                        grader = fixture_dir(n) / "grade.py"
+                        workdir = RUNS_ROOT / campaign / arm / f"t{n}"
+                        proc = subprocess.run(
+                            [sys.executable, "-I", str(grader), str(workdir)],
+                            capture_output=True, text=True, timeout=120,
+                        )
+                        output = proc.stdout + proc.stderr
+                        self.assertEqual(proc.returncode, 0, output)
+                        self.assertIn(f"SCORE {want}", proc.stdout, output)
 
 
 class TestTraceArithmetic(unittest.TestCase):
     """The raw traces must sum to the published totals, to the digit."""
 
     @staticmethod
-    def totals(arm):
+    def totals(campaign, arm):
         launches = tokens = recoveries = 0
-        for task in sorted(p for p in (RUNS / arm).iterdir() if p.is_dir()):
+        for task in sorted(p for p in (RUNS_ROOT / campaign / arm).iterdir() if p.is_dir()):
             txt = (task / "trace" / "run.yml").read_text(encoding="utf-8")
             launches += int(re.search(r"worker_launches:\s*(\d+)", txt).group(1))
             recoveries += int(re.search(r"recovery_rounds:\s*(\d+)", txt).group(1))
@@ -59,18 +68,26 @@ class TestTraceArithmetic(unittest.TestCase):
         return launches, tokens, recoveries
 
     def test_traces_sum_to_claims(self):
-        for arm, want in CLAIMED_TOTALS.items():
-            with self.subTest(arm=arm):
-                self.assertEqual(self.totals(arm), want)
+        for campaign, arms in CLAIMED_TOTALS.items():
+            for arm, want in arms.items():
+                with self.subTest(campaign=campaign, arm=arm):
+                    self.assertEqual(self.totals(campaign, arm), want)
 
     def test_docs_quote_the_same_totals(self):
-        for doc in (ROOT / "README.md",
-                    ROOT / "docs" / "benchmark-results-2026-11-27-slice.md"):
+        quoted = {
+            ROOT / "README.md": CLAIMED_TOTALS,
+            ROOT / "docs" / "benchmark-results-2026-11-27-slice.md":
+                {"2026-11-27-slice": CLAIMED_TOTALS["2026-11-27-slice"]},
+            ROOT / "docs" / "benchmark-results-2026-12-11-n3.md": CLAIMED_TOTALS,
+        }
+        for doc, campaigns in quoted.items():
             text = doc.read_text(encoding="utf-8")
-            for arm, (launches, tokens, _) in CLAIMED_TOTALS.items():
-                with self.subTest(doc=doc.name, arm=arm):
-                    self.assertIn(f"{tokens:,}", text,
-                                  f"{doc.name} no longer quotes the {arm} token total")
+            for campaign, arms in campaigns.items():
+                for arm, (launches, tokens, _) in arms.items():
+                    with self.subTest(doc=doc.name, campaign=campaign, arm=arm):
+                        self.assertIn(
+                            f"{tokens:,}", text,
+                            f"{doc.name} no longer quotes the {campaign} {arm} token total")
 
 
 class TestAllMarkdownLinks(unittest.TestCase):

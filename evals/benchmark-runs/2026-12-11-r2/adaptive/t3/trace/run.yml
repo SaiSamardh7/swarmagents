@@ -1,0 +1,13 @@
+task: t3-cross-layer
+arm: adaptive
+campaign: 2026-12-11-r2
+mode_decision: {selected_mode: solo, execution_style: fresh-worker, rationale: one coherent feature across three small layers in one write scope; failing test_archive.py is the spec; one builder plus one independent verifier}
+worker_launches: 2
+agents:
+  - {agent: builder (all three layers), model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54939}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54343}
+tokens_total_measured: 109282
+recovery_rounds: 0
+verification: suite 9 tests OK; verifier pass (edge probes: missing id, idempotent archive, legacy file load) and approve with 2 nits; grade.py SCORE 2/2
+gates: {qa: pass, review: approve}
+defects_found_after_completion: 0

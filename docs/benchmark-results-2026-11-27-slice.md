@@ -5,6 +5,8 @@ The [benchmark plan](benchmark-plan.md)'s task suite, executed in full: ten task
 - **Arm A — adaptive (swarmagents):** the orchestrator picks the mode the skill prescribes per task: Direct, Solo (inline or fresh-worker), Lean (separate QA/review owners for risky work), or Persistent resume.
 - **Arm B — unconditional Full swarm:** every task gets a Product/Requirements agent, builders split by file/layer, a QA agent, and a Code Reviewer, regardless of size.
 
+> **Replicated:** this campaign was re-run twice on 2026-12-11 with the same protocol — see the [n=3 results with variance](benchmark-results-2026-12-11-n3.md) (mean reduction 65.0%, range 64.1–65.8%, 60/60 full scores).
+
 Fixtures: [`evals/benchmark-fixtures/`](../evals/benchmark-fixtures/). Raw traces with measured per-agent tokens: [`evals/benchmark-runs/2026-11-27-slice/`](../evals/benchmark-runs/2026-11-27-slice/).
 
 ## Results
@@ -47,7 +49,7 @@ Fixtures: [`evals/benchmark-fixtures/`](../evals/benchmark-fixtures/). Raw trace
 ## Limitations — read before quoting
 
 1. **Not a cross-tool comparison.** Both arms ran under the same orchestrator in one Claude Code session; this isolates adaptive-vs-unconditional orchestration, nothing about gstack/OMC/Superpowers/Ruflo/AWS. No universal-winner claim.
-2. **n=1 per cell**, no variance estimate; token counts are the runtime's per-agent totals without input/output splits.
+2. ~~**n=1 per cell**, no variance estimate~~ — closed by the [n=3 replications](benchmark-results-2026-12-11-n3.md); token counts are the runtime's per-agent totals without input/output splits.
 3. **Self-authored fixtures and graders**, run identically on both arms.
 4. **Orchestrator tokens unmetered in both arms.** Arm A did inline work on T1/T2/T8 and wrote T7's assumptions in-session; Arm B's orchestrator spent more unmetered turns dispatching 55 agents and integrating. The percentages cover measured worker tokens only.
 5. **T7's ambiguity partially collapses** once the reference tests are visible; the ambiguity dimension really measured whether assumptions get recorded (both arms did).

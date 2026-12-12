@@ -1,0 +1,15 @@
+task: t2-bug-fix
+arm: full
+campaign: 2026-12-11-r3
+staffing: requirements agent, one builder, QA, reviewer for a one-character fix
+worker_launches: 4
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53260}
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 52874}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53342}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54160}
+tokens_total_measured: 213636
+recovery_rounds: 0
+verification: "QA PASS (boundary probes 9/10/11), review approved"
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: []

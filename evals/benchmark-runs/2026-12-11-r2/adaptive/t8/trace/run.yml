@@ -1,0 +1,13 @@
+task: t8-failing-deploy
+arm: adaptive
+campaign: 2026-12-11-r2
+mode_decision: {selected_mode: direct, rationale: diagnosis-and-repair of a local build; reproduced the failure first (json.JSONDecodeError from a trailing comma, then KeyError contact_email), fixed both in site.json without weakening templates; the grader and a double run are the check}
+worker_launches: 0
+agents:
+  - agent: orchestrator (direct)
+    model: claude-fable-5 (session model)
+    tokens: not-reported  # part of the session; two config-line fixes plus two build runs
+recovery_rounds: 0
+verification: python3 build.py succeeds twice in a row; grade.py SCORE 7/7; contact email renders as a plausible address
+gates: direct mode; the deterministic build plus grader are the check
+defects_found_after_completion: 0

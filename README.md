@@ -139,16 +139,15 @@ Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships eight 
 
 ## Benchmark results
 
-The full ten-task suite has been executed against an unconditional-swarm baseline, with committed fixtures, deterministic graders, and raw per-agent traces ([full results and limitations](docs/benchmark-results-2026-11-27-slice.md)):
+The full ten-task suite has been executed against an unconditional-swarm baseline **three times** (one campaign on 2026-11-27, two replications on 2026-12-11), with committed fixtures, deterministic graders, and raw per-agent traces ([campaign 1](docs/benchmark-results-2026-11-27-slice.md) · [n=3 results with variance](docs/benchmark-results-2026-12-11-n3.md)):
 
-| | Adaptive (swarmagents) | Unconditional swarm |
-|---|---:|---:|
-| Task success | **10/10** | 10/10 |
-| Worker launches | **20** | 55 |
-| Measured worker tokens | **1,212,691** | 3,376,077 |
-| Recovery rounds | **2** | 5 |
+| Campaign | Adaptive (swarmagents) | Unconditional swarm | Reduction |
+|---|---:|---:|---:|
+| 2026-11-27 | 10/10 · 20 launches · **1,212,691** tokens · 2 recoveries | 10/10 · 55 · 3,376,077 · 5 | **64.1%** |
+| 2026-12-11-r2 | 10/10 · 18 launches · **985,366** tokens · 0 recoveries | 10/10 · 52 · 2,884,479 · 2 | **65.8%** |
+| 2026-12-11-r3 | 10/10 · 18 launches · **984,873** tokens · 0 recoveries | 10/10 · 51 · 2,824,836 · 1 | **65.1%** |
 
-Same outcomes at **64% fewer worker tokens** (54.7% on the seven hardest tasks — inside the preregistered 40–60% target band). Four of the swarm's five recovery rounds were cross-worker coordination artifacts — an HTML/CSS selector mismatch, dead CSS written against hooks a sibling never created, duplicated aggregation logic between parallel module builders, a validation gap neither of two builders owned — while the adaptive arm's single-owner builds produced zero. The quality gates earned their cost in *both* arms (both reviewers caught real migration-safety defects); the extra builders and requirements agents did not. CI re-runs every committed grader against the committed run outputs and re-sums the raw traces on every push, so this scoreboard cannot silently drift from the evidence. Caveats apply and are stated in the results doc: one campaign, n=1 per cell, same-session arms, self-authored graders — and this is adaptive-vs-unconditional orchestration, **not** a cross-tool comparison, so no universal-winner claim.
+Same outcomes at **65.0% fewer worker tokens on average (range 64.1–65.8% across three campaigns)** — above the preregistered 40–60% target band, with all **60/60 task-runs at full grader score**. Every coordination defect observed in the suite (5, across three campaigns) came from the swarm's parallel builders coding blind against guessed seams; the adaptive arm's single-owner builds produced zero in 30 task-runs. The quality gates earned their cost in both arms — the T5 migration-safety defect class (non-atomic DDL, silent downgrade) appeared in 2 of 3 campaigns and was caught by an independent reviewer every time. CI re-runs every committed grader against all three campaigns' committed run outputs and re-sums the raw traces on every push, so this scoreboard cannot silently drift from the evidence. Caveats apply and are stated in the results docs: same-session arms, self-authored graders, orchestrator tokens unmetered, one campaign prompt-hardened — and this is adaptive-vs-unconditional orchestration, **not** a cross-tool comparison, so no universal-winner claim.
 
 # Proof, not promises
 

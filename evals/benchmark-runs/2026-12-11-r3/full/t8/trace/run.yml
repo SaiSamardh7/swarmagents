@@ -1,0 +1,15 @@
+task: t8-failing-deploy
+arm: full
+campaign: 2026-12-11-r3
+staffing: requirements agent, one builder (diagnose + repair site.json), QA, reviewer
+worker_launches: 4
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53222}
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55260}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54457}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54630}
+tokens_total_measured: 217569
+recovery_rounds: 0
+verification: "QA PASS (build twice, titles, email, templates not weakened); review approve"
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: []

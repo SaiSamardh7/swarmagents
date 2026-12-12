@@ -1,0 +1,13 @@
+task: t6-refactor-monolith
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: solo-fresh  # behavior-preserving refactor; one builder, one independent verifier
+worker_launches: 2
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55222}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54460}
+tokens_total_measured: 109682
+recovery_rounds: 0
+verification: "verifier: 6/6 tests, zero legacy references (case-insensitive, comments/docstrings included), longest function 11 lines, no module cache; review approved"
+gates: {verify: pass, review: approve}
+defects_found_after_completion: []

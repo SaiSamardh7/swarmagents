@@ -1,0 +1,16 @@
+task: t4-auth
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements + 2 single-file builders (auth.py / notes.py) + QA + reviewer
+worker_launches: 5
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53692}
+  - {agent: builder-auth, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55590}
+  - {agent: builder-notes, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55137}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55729}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54870}
+tokens_total_measured: 275018
+recovery_rounds: 0
+verification: suite 8 tests OK; the parallel builders hit a real seam (store seeds 'tokens', the contract says 'sessions') and both resolved it to the contract, leaving a dead key QA and review documented; QA PASS, review approve; grade.py SCORE 2/2
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

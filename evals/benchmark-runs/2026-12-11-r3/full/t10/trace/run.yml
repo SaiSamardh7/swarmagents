@@ -1,0 +1,16 @@
+task: t10-resume-run-state
+arm: full
+campaign: 2026-12-11-r3
+staffing: requirements agent (hash-pinned done files), two parallel builders (export/stats), QA, reviewer
+worker_launches: 5
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55490}
+  - {agent: builder-export, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54936}
+  - {agent: builder-stats, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54630}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56175}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55795}
+tokens_total_measured: 277026
+recovery_rounds: 0
+verification: "QA PASS (all three frozen-file sha256 match the workgraph); review approved"
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: []

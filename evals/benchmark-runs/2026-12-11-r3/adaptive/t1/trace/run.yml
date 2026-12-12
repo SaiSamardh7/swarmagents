@@ -1,0 +1,12 @@
+task: t1-landing-page
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: solo-inline  # content/layout task; orchestrator built index.html inline, one fresh verifier
+worker_launches: 1
+agents:
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55273}
+tokens_total_measured: 55273  # orchestrator inline build not separately metered
+recovery_rounds: 0
+verification: "verifier: all 12 acceptance checks pass (anchors, selectors, aria refs cross-checked); review approved with 2 info findings"
+gates: {verify: pass, review: approve}
+defects_found_after_completion: []

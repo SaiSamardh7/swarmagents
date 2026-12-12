@@ -1,0 +1,17 @@
+task: t1-landing-page
+arm: full
+campaign: 2026-12-11-r3
+staffing: requirements agent (pinned exact per-component class names), three parallel builders (html/css/js), QA, reviewer
+worker_launches: 6
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54367}
+  - {agent: builder-html, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56289}
+  - {agent: builder-css, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 57112}
+  - {agent: builder-js, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54543}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 58931}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 59988}
+tokens_total_measured: 341230
+recovery_rounds: 0
+verification: "QA PASS: class cross-check clean (no orphan classes either way), all acceptance checks pass; review approve (lows/nits only)"
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: []

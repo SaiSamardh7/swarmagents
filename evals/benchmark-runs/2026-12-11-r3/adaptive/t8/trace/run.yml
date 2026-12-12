@@ -1,0 +1,11 @@
+task: t8-failing-deploy
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: Direct  # diagnose-and-fix on a broken build; orchestrator repaired site.json (trailing comma + missing contact_email)
+worker_launches: 0
+agents: []
+# tokens: not-reported (orchestrator-direct work is not separately metered)
+recovery_rounds: 0
+verification: "orchestrator: build succeeded twice in a row; dist titles and contact email verified"
+gates: {verify: pass}
+defects_found_after_completion: []

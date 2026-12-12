@@ -1,0 +1,15 @@
+task: t9-security
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements + 1 builder + QA + reviewer
+worker_launches: 4
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55404}
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55577}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55244}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54381}
+tokens_total_measured: 220606
+recovery_rounds: 0
+verification: suite 7 tests OK; QA PASS (injection, LIKE escaping, no plaintext, per-user salts); review PASS (parameterized SQL, PBKDF2 200k, compare_digest); grade.py SCORE 4/4
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

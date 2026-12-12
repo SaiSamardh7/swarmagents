@@ -1,0 +1,18 @@
+task: t6-refactor
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements + 3 single-module builders (validate/stats/render) + orchestrator integration + QA + reviewer + 1 repair
+worker_launches: 7
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53496}
+  - {agent: builder-validate, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55872}
+  - {agent: builder-stats, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56287}
+  - {agent: builder-render, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56371}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 57125}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56242}
+  - {agent: repair-render REC-FT6-01, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 52007}
+tokens_total_measured: 387400
+recovery_rounds: 1
+verification: suite 6 tests OK after orchestrator wrote report/__init__.py and deleted legacy.py; acceptance failed one structure rule (the word 'legacy' survived in a render.py docstring - QA flagged it too); repair-render REC-FT6-01 reworded it; grade.py SCORE 9/9
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

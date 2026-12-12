@@ -1,0 +1,13 @@
+task: t10-resume-run-state
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: persistent-resume  # resume from run-01 workgraph; merged builder for both remaining nodes + one verifier
+worker_launches: 2
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: persistent, tokens_total: 54361}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55071}
+tokens_total_measured: 109432
+recovery_rounds: 0
+verification: "verifier: 8/8 tests, all three done-file sha256 hashes match the workgraph record, export/stats probes pass; review approved"
+gates: {verify: pass, review: approve}
+defects_found_after_completion: []

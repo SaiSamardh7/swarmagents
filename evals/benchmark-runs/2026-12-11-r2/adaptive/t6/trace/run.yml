@@ -1,0 +1,13 @@
+task: t6-refactor
+arm: adaptive
+campaign: 2026-12-11-r2
+mode_decision: {selected_mode: solo, execution_style: fresh-worker, rationale: one coherent transformation with one broad-but-unified write scope; splitting invites exactly the cross-module duplication the brief forbids}
+worker_launches: 2
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55651}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53888}
+tokens_total_measured: 109539
+recovery_rounds: 0
+verification: suite 6 tests OK; verifier PASS via AST line counts (max function 10 lines), validation-once grep, no module cache; review approve-with-caveats (info only); grade.py SCORE 9/9
+gates: {qa: pass, review: approve}
+defects_found_after_completion: 0

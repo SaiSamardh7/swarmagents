@@ -1,0 +1,16 @@
+task: t5-migration
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements + 2 builders (migrate.py / app.py) + QA + reviewer
+worker_launches: 5
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53751}
+  - {agent: builder-migrate, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55480}
+  - {agent: builder-app, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55098}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56593}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55240}
+tokens_total_measured: 276162
+recovery_rounds: 0
+verification: suite 5 tests OK; QA PASS with a documented minor (migration not atomic: ALTER autocommits before the version INSERT; reruns self-heal) and review approve_with_notes (no newer-schema guard) - accepted as documented lows; grade.py SCORE 2/2
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0
