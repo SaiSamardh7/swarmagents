@@ -90,6 +90,42 @@ class TestTraceArithmetic(unittest.TestCase):
                             f"{doc.name} no longer quotes the {campaign} {arm} token total")
 
 
+class TestCrossToolReproduction(unittest.TestCase):
+    """The cross-tool campaign's graders and summary must keep reproducing
+    from the committed run outputs (docs/benchmark-results-2026-12-11-crosstool.md)."""
+
+    CROSSTOOL = RUNS_ROOT / "2026-12-11-crosstool"
+    ARMS = ("bare", "gstack", "superpowers", "swarmagents")
+    # dollars, as quoted in the results doc (sums of trace/result.json cost_usd)
+    CLAIMED_COSTS = {"bare": "1.219", "gstack": "1.217",
+                     "superpowers": "1.184", "swarmagents": "1.900"}
+
+    def test_graders_reproduce_crosstool_scores(self):
+        for arm in self.ARMS:
+            for n, want in CLAIMED_SCORES.items():
+                with self.subTest(arm=arm, task=f"t{n}"):
+                    grader = fixture_dir(n) / "grade.py"
+                    workdir = self.CROSSTOOL / arm / f"t{n}"
+                    proc = subprocess.run(
+                        [sys.executable, "-I", str(grader), str(workdir)],
+                        capture_output=True, text=True, timeout=120,
+                    )
+                    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                    self.assertIn(f"SCORE {want}", proc.stdout)
+
+    def test_costs_sum_to_quoted_totals(self):
+        import json
+        doc = (ROOT / "docs" / "benchmark-results-2026-12-11-crosstool.md").read_text()
+        for arm in self.ARMS:
+            total = sum(
+                json.loads((self.CROSSTOOL / arm / f"t{n}" / "trace" /
+                            "result.json").read_text())["cost_usd"]
+                for n in CLAIMED_SCORES)
+            with self.subTest(arm=arm):
+                self.assertEqual(f"{total:.3f}", self.CLAIMED_COSTS[arm])
+                self.assertIn(f"${self.CLAIMED_COSTS[arm]}", doc)
+
+
 class TestAllMarkdownLinks(unittest.TestCase):
     """Every relative link in every committed .md resolves.
     (test_structure covers the READMEs; this covers everything else.)"""

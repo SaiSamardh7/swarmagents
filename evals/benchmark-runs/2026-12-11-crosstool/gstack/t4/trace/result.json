@@ -1,0 +1,13 @@
+{
+ "arm": "gstack",
+ "task": "t4",
+ "rc": 0,
+ "wall_s": 15.0,
+ "score": "SCORE 2/2",
+ "cost_usd": 0.11952990000000001,
+ "turns": 7,
+ "in_tok": 10,
+ "out_tok": 1974,
+ "cache_read": 133259,
+ "cache_create": 21611
+}

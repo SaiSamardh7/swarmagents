@@ -1,0 +1,13 @@
+{
+ "arm": "bare",
+ "task": "t4",
+ "rc": 0,
+ "wall_s": 20.6,
+ "score": "SCORE 2/2",
+ "cost_usd": 0.12249020000000001,
+ "turns": 7,
+ "in_tok": 10,
+ "out_tok": 2201,
+ "cache_read": 133402,
+ "cache_create": 21780
+}

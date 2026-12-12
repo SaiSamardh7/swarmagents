@@ -1,0 +1,13 @@
+{
+ "arm": "superpowers",
+ "task": "t4",
+ "rc": 0,
+ "wall_s": 16.4,
+ "score": "SCORE 2/2",
+ "cost_usd": 0.1200351,
+ "turns": 7,
+ "in_tok": 10,
+ "out_tok": 1851,
+ "cache_read": 135131,
+ "cache_create": 21998
+}

@@ -1,0 +1,6 @@
+from core import list_tasks
+
+def stats(path):
+    tasks = list_tasks(path)
+    done = sum(1 for t in tasks if t["done"])
+    return {"total": len(tasks), "done": done, "open": len(tasks) - done}

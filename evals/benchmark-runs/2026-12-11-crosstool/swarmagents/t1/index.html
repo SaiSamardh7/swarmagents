@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — Notes that light your way</title>
+<meta name="description" content="Lumen is a fast, beautiful note-taking app that keeps your ideas organized and in sync.">
+<style>
+  :root { --bg:#fffdf7; --ink:#1d1b16; --muted:#5f5a4d; --accent:#b45309; --accent-ink:#fff; --card:#fff; --line:#e7e1d1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 1.25rem; }
+  section { padding:4rem 0; }
+  h1 { font-size:clamp(2.5rem,7vw,4rem); margin:0 0 .5rem; line-height:1.1; }
+  h2 { font-size:clamp(1.6rem,4vw,2.2rem); margin:0 0 2rem; text-align:center; }
+  .hero { text-align:center; padding:6rem 0 5rem; background:linear-gradient(#fff4d6,var(--bg)); }
+  .tagline { font-size:1.25rem; color:var(--muted); max-width:36rem; margin:0 auto 2rem; }
+  .cta { display:inline-block; background:var(--accent); color:var(--accent-ink); padding:.85rem 1.75rem; border-radius:.5rem; font-weight:600; text-decoration:none; }
+  .cta:hover, .cta:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .grid { display:grid; gap:1.5rem; grid-template-columns:repeat(3,1fr); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:.75rem; padding:1.5rem; }
+  .card h3 { margin-top:0; }
+  .price { font-size:2rem; font-weight:700; margin:.25rem 0; }
+  .card ul { padding-left:1.1rem; color:var(--muted); }
+  .featured { border:2px solid var(--accent); }
+  details { border-bottom:1px solid var(--line); padding:1rem 0; max-width:42rem; margin:0 auto; }
+  summary { cursor:pointer; font-weight:600; }
+  details p { color:var(--muted); margin:.5rem 0 0; }
+  footer { border-top:1px solid var(--line); padding:2rem 0; text-align:center; color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--muted); margin:0 .5rem; }
+  @media (max-width:720px) { .grid { grid-template-columns:1fr; } section { padding:2.5rem 0; } .hero { padding:4rem 0 3rem; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <h1>Lumen</h1>
+      <p class="tagline">Notes that light your way. Capture ideas fast, find them instantly, and keep them in sync everywhere.</p>
+      <a class="cta" href="#pricing">Get started free</a>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Everything you need to think clearly</h2>
+      <div class="grid">
+        <article class="card"><h3>Instant capture</h3><p>Open, type, done. Lumen launches in a blink so no idea slips away.</p></article>
+        <article class="card"><h3>Powerful search</h3><p>Find any note in milliseconds with full-text search, tags, and smart filters.</p></article>
+        <article class="card"><h3>Seamless sync</h3><p>Your notes follow you across phone, tablet, and desktop, even offline.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Simple pricing</h2>
+      <div class="grid">
+        <article class="card"><h3>Free</h3><p class="price">$0</p><ul><li>Up to 100 notes</li><li>Sync on 2 devices</li><li>Basic search</li></ul></article>
+        <article class="card featured"><h3>Pro</h3><p class="price">$6<small>/mo</small></p><ul><li>Unlimited notes</li><li>Unlimited devices</li><li>Advanced search &amp; tags</li></ul></article>
+        <article class="card"><h3>Team</h3><p class="price">$12<small>/user/mo</small></p><ul><li>Everything in Pro</li><li>Shared workspaces</li><li>Admin controls</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Frequently asked questions</h2>
+      <details><summary>Does Lumen work offline?</summary><p>Yes. Notes are stored on your device and sync when you reconnect.</p></details>
+      <details><summary>Can I import notes from another app?</summary><p>Lumen imports Markdown, plain text, and HTML files.</p></details>
+      <details><summary>Can I cancel anytime?</summary><p>Absolutely. Cancel from settings and keep your notes on the Free plan.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 Lumen. All rights reserved.</p>
+    <p><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></p>
+  </div>
+</footer>
+</body>
+</html>
