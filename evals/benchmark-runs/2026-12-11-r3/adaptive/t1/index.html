@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumen — write it down, find it later</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #22262e; background: #fafaf7;
+           font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main > section, body > footer { padding: 3rem 1.25rem; }
+    .inner { max-width: 60rem; margin: 0 auto; }
+    h1 { font-size: 2.5rem; margin: 0 0 0.5rem; }
+    h2 { font-size: 1.75rem; }
+    .hero { background: #10332e; color: #f2f7f5; text-align: center; padding: 4.5rem 1.25rem; }
+    .hero p { font-size: 1.2rem; color: #bcd6cf; max-width: 36rem; margin: 0 auto 2rem; }
+    .cta { display: inline-block; background: #ffd166; color: #10332e; font-weight: 700;
+           padding: 0.85rem 2rem; border-radius: 999px; text-decoration: none; }
+    .cta:hover { background: #ffc233; }
+    .cols { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+    .box { background: #fff; border: 1px solid #e4e4dc; border-radius: 10px; padding: 1.4rem; }
+    .box h3 { margin-top: 0; }
+    .amount { font-size: 1.9rem; font-weight: 800; margin: 0.2rem 0 0.8rem; }
+    .plan { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+            color: #0e7a5f; font-weight: 700; }
+    details { background: #fff; border: 1px solid #e4e4dc; border-radius: 8px;
+              padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; }
+    summary { font-weight: 600; cursor: pointer; }
+    footer { background: #10332e; color: #bcd6cf; text-align: center; }
+    footer a { color: #fff; }
+    @media (min-width: 44rem) {
+      .cols { grid-template-columns: repeat(3, 1fr); }
+      h1 { font-size: 3.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="inner">
+        <h1>Lumen</h1>
+        <p>Write it down once — Lumen files it, links it, and brings it back exactly when you need it.</p>
+        <a class="cta" href="#pricing">Get started free</a>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="f-h">
+      <div class="inner">
+        <h2 id="f-h">Why Lumen</h2>
+        <div class="cols">
+          <div class="box"><h3>Zero-friction capture</h3>
+            <p>A global shortcut opens a note anywhere; titles and tags are filled in for you.</p></div>
+          <div class="box"><h3>Self-linking notes</h3>
+            <p>New notes connect to related ones automatically, so context is always one hop away.</p></div>
+          <div class="box"><h3>Search that remembers</h3>
+            <p>Find notes by what they mean, not just what they say — even typos and half-memories work.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" aria-labelledby="p-h">
+      <div class="inner">
+        <h2 id="p-h">Simple pricing</h2>
+        <div class="cols">
+          <div class="box"><span class="plan">Free</span>
+            <p class="amount">$0</p>
+            <p>All core features on one device. No time limit, no card.</p></div>
+          <div class="box"><span class="plan">Pro</span>
+            <p class="amount">$5/mo</p>
+            <p>Sync across every device, version history, and automatic linking.</p></div>
+          <div class="box"><span class="plan">Team</span>
+            <p class="amount">$10/user/mo</p>
+            <p>Shared spaces, permissions, and an admin console for your whole team.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="q-h">
+      <div class="inner">
+        <h2 id="q-h">Questions, answered</h2>
+        <details><summary>Is my data portable?</summary>
+          <p>Yes — export everything as Markdown at any time, on any plan.</p></details>
+        <details><summary>Does it work offline?</summary>
+          <p>Notes live on your device first and sync when you reconnect.</p></details>
+        <details><summary>Can I import from other apps?</summary>
+          <p>One-click import for Markdown folders, Evernote, and Apple Notes.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <p>© 2026 Lumen Labs — <a href="#features">features</a> · <a href="#pricing">pricing</a> · <a href="#faq">FAQ</a></p>
+    </div>
+  </footer>
+</body>
+</html>

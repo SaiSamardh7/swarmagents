@@ -1,0 +1,16 @@
+task: t4-auth-feature
+arm: full
+campaign: 2026-12-11-r3
+staffing: requirements agent (pinned store keys + resolve_token helper contract), two parallel builders (auth/notes), QA, reviewer
+worker_launches: 5
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54888}
+  - {agent: builder-auth, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55218}
+  - {agent: builder-notes, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54851}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54885}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54433}
+tokens_total_measured: 274275
+recovery_rounds: 0
+verification: "QA PASS (isolation, token, plaintext probes; seam clean); review approved_with_notes (lows)"
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: []

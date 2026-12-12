@@ -1,0 +1,15 @@
+task: t5-migration
+arm: adaptive
+campaign: 2026-12-11-r2
+mode_decision: {selected_mode: lean, rationale: material migration -> separate QA and review owners; one builder}
+worker_launches: 3
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54887}
+  - {agent: qa-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54787}
+  - {agent: review-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54520}
+tokens_total_measured: 164194
+recovery_rounds: 0
+verification: suite 5 tests OK; QA pass incl. induced mid-migration rollback and newer-schema guard; review approve (verified one-transaction DDL+backfill, SchemaTooNewError before mutation); grade.py SCORE 2/2
+gates: {qa: pass, review: approve}
+notes: builder flagged its untested rollback/newer-schema paths in its report; QA exercised both - campaign 1 needed a repair here, this run did not
+defects_found_after_completion: 0

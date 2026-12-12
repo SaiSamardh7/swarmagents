@@ -1,0 +1,14 @@
+task: t9-security-fix
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: lean  # security fix; builder + QA owner + review owner
+worker_launches: 3
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54396}
+  - {agent: qa-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54118}
+  - {agent: review-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54865}
+tokens_total_measured: 163379
+recovery_rounds: 0
+verification: "QA PASS (injection, LIKE-wildcard, plaintext-absence, per-user-salt probes); review PASS (all SQL parameterized, PBKDF2 200k, compare_digest)"
+gates: {qa: pass, review: approve}
+defects_found_after_completion: []

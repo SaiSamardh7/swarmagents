@@ -1,0 +1,17 @@
+task: t6-refactor-monolith
+arm: full
+campaign: 2026-12-11-r3
+staffing: requirements agent (R1-R31 incl. zero-legacy-reference rule), three parallel module builders, orchestrator integration (__init__.py + delete legacy.py), QA, reviewer
+worker_launches: 6
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 57039}
+  - {agent: builder-validate, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 57837}
+  - {agent: builder-stats, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 57179}
+  - {agent: builder-render, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 57252}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55085}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53526}
+tokens_total_measured: 337918
+recovery_rounds: 0
+verification: "QA PASS (zero legacy refs, max fn 11 lines, validation exactly once); review approve_with_notes (duplicated constants, low)"
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: []

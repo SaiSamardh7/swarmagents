@@ -1,0 +1,17 @@
+task: t7-ambiguous
+arm: adaptive
+campaign: 2026-12-11-r2
+mode_decision: {selected_mode: solo, execution_style: fresh-worker, rationale: ambiguity resolved by the orchestrator (ASSUMPTIONS.md written before dispatch); the build itself is one coherent deliverable}
+worker_launches: 2
+agents:
+  - agent: orchestrator (ASSUMPTIONS.md)
+    model: claude-fable-5 (session model)
+    context_mode: inherited-default
+    tokens: not-reported
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54966}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55402}
+tokens_total_measured: 110368
+recovery_rounds: 0
+verification: suite 8 tests OK; verifier pass on all assumptions (A1-A4 honored, legacy files load) with 1 documented low (invalid --due raises a raw ValueError traceback - accepted, outside the reference tests); review approve-with-notes; grade.py SCORE 5/5
+gates: {qa: pass, review: approve}
+defects_found_after_completion: 0

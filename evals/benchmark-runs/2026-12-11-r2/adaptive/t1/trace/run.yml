@@ -1,0 +1,18 @@
+task: t1-landing-page
+arm: adaptive
+campaign: 2026-12-11-r2 (replication 2 of 3, per the n=3 variance follow-up in benchmark-results-2026-11-27-slice.md)
+mode_decision:
+  selected_mode: solo
+  execution_style: inline
+  rationale: one coherent deliverable in one layer (single static page); no migration/auth/integration risk; inline build with one independent verifier is the smallest shape that still forbids self-approval
+worker_launches: 1
+agents:
+  - agent: orchestrator (inline builder)
+    model: claude-fable-5 (session model)
+    context_mode: inherited-default
+    tokens: not-reported  # inline work is part of the session; not separately metered
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56746}
+recovery_rounds: 0
+verification: grade.py SCORE 11/11; verifier Verification Report pass on all acceptance criteria (static read; rendering not executed), Review Report approve with 3 low findings (tier names as spans not headings, offline copy consistency, no per-tier CTA) accepted as documented lows
+gates: {qa: pass, review: approve}
+defects_found_after_completion: 0

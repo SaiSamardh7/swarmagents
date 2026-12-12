@@ -1,0 +1,15 @@
+task: t8-failing-deploy
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements (15 ACs for a two-line config fix) + 1 builder + QA + reviewer
+worker_launches: 4
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53889}
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55670}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55497}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55860}
+tokens_total_measured: 220916
+recovery_rounds: 0
+verification: build succeeds twice, byte-identical outputs; root cause fixed in site.json (trailing comma + missing contact_email); templates untouched; QA PASS, review PASS; grade.py SCORE 7/7
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

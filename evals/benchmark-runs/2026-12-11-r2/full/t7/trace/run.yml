@@ -1,0 +1,16 @@
+task: t7-ambiguous
+arm: full-swarm (unconditional)
+campaign: 2026-12-11-r2
+staffing: requirements (ASSUMPTIONS.md + requirements.md) + 2 builders (core.py / cli.py) + QA + reviewer
+worker_launches: 5
+agents:
+  - {agent: requirements, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55746}
+  - {agent: builder-core, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55884}
+  - {agent: builder-cli, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55794}
+  - {agent: qa, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56601}
+  - {agent: reviewer, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 56123}
+tokens_total_measured: 280148
+recovery_rounds: 0
+verification: suite 8 tests OK; QA PASS (argparse rejects bad dates, legacy files load, overdue semantics honored); review approve_with_nits (redundant double date-validation across the seam); grade.py SCORE 5/5
+gates: {qa: pass, review: approve}  # final state, after any repair
+defects_found_after_completion: 0

@@ -1,0 +1,14 @@
+task: t5-sqlite-migration
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: lean  # data migration; builder + QA owner + review owner
+worker_launches: 3
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54988}
+  - {agent: qa-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54614}
+  - {agent: review-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54528}
+tokens_total_measured: 164130
+recovery_rounds: 0
+verification: "QA PASS incl. induced mid-migration failure (atomic rollback confirmed) and v99 guard; review approve (lows only)"
+gates: {qa: pass, review: approve}
+defects_found_after_completion: []

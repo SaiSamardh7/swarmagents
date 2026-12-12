@@ -1,0 +1,15 @@
+task: t4-auth
+arm: adaptive
+campaign: 2026-12-11-r2
+mode_decision: {selected_mode: lean, rationale: auth is material risk -> separate QA and review owners; one builder owns both new files}
+worker_launches: 3
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54010}
+  - {agent: qa-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 53741}
+  - {agent: review-owner, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54912}
+tokens_total_measured: 162663
+recovery_rounds: 0
+verification: suite 8 tests OK; QA pass (duplicate/wrong-password/forged-token/isolation/plaintext probes); review approve with 1 medium (plaintext token storage, no expiry - outside the brief, documented) and 3 lows; grade.py SCORE 2/2
+gates: {qa: pass, review: approve}
+notes: campaign 1 needed one repair here; this run's review found no blocking defect - run-to-run variance
+defects_found_after_completion: 0

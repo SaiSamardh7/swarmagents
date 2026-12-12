@@ -1,0 +1,13 @@
+task: t3-archive-feature
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: solo-fresh  # cross-layer feature; one builder, one independent verifier
+worker_launches: 2
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 54759}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 55139}
+tokens_total_measured: 109898
+recovery_rounds: 0
+verification: "verifier: 9/9 tests, legacy-file + missing-id + nonexistent-db probes pass; review approved (nits only)"
+gates: {verify: pass, review: approve}
+defects_found_after_completion: []

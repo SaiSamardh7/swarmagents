@@ -1,0 +1,11 @@
+task: t2-bug-fix
+arm: adaptive
+campaign: 2026-12-11-r3
+mode_decision: Direct  # one-character boundary fix; orchestrator fixed and tested it without staffing
+worker_launches: 0
+agents: []
+# tokens: not-reported (orchestrator-direct work is not separately metered)
+recovery_rounds: 0
+verification: "orchestrator: suite green (6 tests), >= boundary verified at qty=10"
+gates: {verify: pass}
+defects_found_after_completion: []
