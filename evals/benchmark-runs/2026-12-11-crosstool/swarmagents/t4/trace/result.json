@@ -1,0 +1,13 @@
+{
+ "arm": "swarmagents",
+ "task": "t4",
+ "rc": 0,
+ "wall_s": 28.8,
+ "score": "SCORE 2/2",
+ "cost_usd": 0.26551769999999997,
+ "turns": 10,
+ "in_tok": 14,
+ "out_tok": 3007,
+ "cache_read": 255304,
+ "cache_create": 33797
+}

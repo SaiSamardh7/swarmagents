@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — Notes that light the way</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;line-height:1.6;color:#1f2430}
+  section,footer{padding:3rem 1.5rem;max-width:64rem;margin:0 auto}
+  #hero{text-align:center;padding-top:5rem;padding-bottom:5rem}
+  h1{font-size:3rem;margin:0}
+  .cta{display:inline-block;margin-top:1.5rem;padding:.8rem 1.6rem;background:#4b3fe0;color:#fff;border-radius:.5rem;text-decoration:none}
+  .cta:focus,.cta:hover{background:#3a30b8}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .card{border:1px solid #d9dce3;border-radius:.75rem;padding:1.5rem}
+  .price{font-size:1.75rem;font-weight:700}
+  footer{text-align:center;color:#555;border-top:1px solid #d9dce3}
+  @media (max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:2.25rem}}
+</style>
+</head>
+<body>
+<main>
+<section id="hero">
+  <h1>Lumen</h1>
+  <p>Notes that light the way.</p>
+  <a class="cta" href="#pricing">Get started free</a>
+</section>
+
+<section id="features">
+  <h2>Features</h2>
+  <div class="grid">
+    <div class="card"><h3>Instant capture</h3><p>Jot down ideas in a keystroke, on any device.</p></div>
+    <div class="card"><h3>Linked thinking</h3><p>Connect notes together and watch your ideas form a map.</p></div>
+    <div class="card"><h3>Fast search</h3><p>Find anything in milliseconds, even across thousands of notes.</p></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <div class="grid">
+    <div class="card"><h3>Free</h3><p class="price">$0</p><p>Unlimited notes on one device.</p></div>
+    <div class="card"><h3>Pro</h3><p class="price">$8/mo</p><p>Sync across all devices, plus version history.</p></div>
+    <div class="card"><h3>Team</h3><p class="price">$15/user/mo</p><p>Shared workspaces and admin controls.</p></div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <h3>Can I use Lumen offline?</h3>
+  <p>Yes. Notes are stored locally and sync when you reconnect.</p>
+  <h3>Can I export my notes?</h3>
+  <p>Anytime, as Markdown or plain text.</p>
+  <h3>Is there a free trial of Pro?</h3>
+  <p>Yes, 14 days, no credit card required.</p>
+</section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Lumen. All rights reserved.</p>
+</footer>
+</body>
+</html>
