@@ -121,7 +121,7 @@ Full operating instructions live in [SKILL.md](skills/swarmagents/SKILL.md); thi
 
 Nine structured documents carry every handoff ([references/contracts.md](skills/swarmagents/references/contracts.md)): Blueprint, Work Item, Parallel Wave Manifest, Worker Result, Agent Cost Ledger, Manager Recovery Record, Verification Report, Review Report, and Delivery Approval Package. Model selection, fresh-versus-fork routing, and the final cost table follow [references/model-routing-and-cost.md](skills/swarmagents/references/model-routing-and-cost.md). Web builds additionally follow the wave decomposition in [references/parallel-web-build.md](skills/swarmagents/references/parallel-web-build.md).
 
-Two zero-dependency helpers ship in [`tools/`](tools/): `validate_config.py` checks a project's `.swarmagents.yml` against the schema (CI keeps the committed sample valid), and `export_run_report.py` renders a `.swarmagents/runs/<run-id>/` directory into one shareable markdown report, verifying done-artifact hashes.
+Three zero-dependency helpers ship in [`tools/`](tools/): `validate_config.py` checks a project's `.swarmagents.yml` against the schema (CI keeps the committed sample valid), `export_run_report.py` renders a `.swarmagents/runs/<run-id>/` directory into one shareable markdown report, verifying done-artifact hashes, and `render_run_dashboard.py` turns the same run state into a self-contained static HTML status page.
 
 The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) explains how swarmagents differs from gstack, Oh My Claude Code, Superpowers, Ruflo, and AWS CLI Agent Orchestrator, including which tool is stronger for each use case. The [benchmark plan](docs/benchmark-plan.md) preregisters the task suite, metrics, and targets any performance claim must clear, and the [roadmap](docs/roadmap.md) is honest about which ideas need real software (dashboard, durable runtime, provider adapters) rather than skill text.
 
@@ -135,7 +135,7 @@ The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) ex
 
 # Evaluations
 
-Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships seven scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of all seven — transcripts, verdicts, and caveats — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Free structure tests in [`tests/`](tests/) run in CI on every push.
+Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships eight scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis, and a pre-authorized push with real permissions and a reachable origin (graded deterministically by inspecting the remote afterwards) — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of all eight — transcripts, verdicts, and caveats, including the scenario-08 run that first failed and forced a skill fix — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Free structure tests in [`tests/`](tests/) run in CI on every push.
 
 ## Benchmark results
 
