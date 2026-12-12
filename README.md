@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/SaiSamardh7/swarmagents/actions/workflows/ci.yml/badge.svg)](https://github.com/SaiSamardh7/swarmagents/actions/workflows/ci.yml)
 
-One skill that turns your coding agent into a delivery team — with the safety rails most multi-agent setups skip.
+One skill that turns your coding agent into a delivery team — with the safety rails most multi-agent setups skip. The same orchestration runs non-software work too: hand it a deep-research question, an analysis, or a large document and the builder roles become researchers and writers, with the verification, review, and approval gates unchanged ([how the roles map](skills/swarmagents/references/general-tasks.md)).
 
 ## Install
 

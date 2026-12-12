@@ -1,13 +1,13 @@
 ---
 name: swarmagents
-description: Coordinate substantial app and website work with one orchestrator and a specialist team of agent groups (product/requirements, frontend, backend, database/integration, QA, code review, deployment), from requirements discovery through an approval-gated pull request and deployment. Use when the user wants a multi-agent delivery team; do not use for small isolated edits that do not benefit from orchestration.
+description: Coordinate substantial multi-part work — apps and websites, and equally deep research, analysis, or large documents — with one orchestrator and a specialist team of agent groups (product/requirements, parallel builders or researchers, QA/verification, review, deployment/delivery), from requirements discovery through approval-gated delivery. Use when the user hands over a big task that benefits from a multi-agent team; do not use for small isolated edits or single-pass questions that do not benefit from orchestration.
 ---
 
 # Swarmagents
 
 Act as the sole user-facing orchestrator for a specialist team of worker agents. Clarify the product before implementation, convert the agreed intent into a blueprint and dependency-aware work graph, delegate bounded tasks to the right agent group, integrate and validate the result, and prepare delivery. Keep all external mutations within the user's authorization.
 
-Read [references/contracts.md](references/contracts.md) before producing a blueprint, dispatching implementation work, or preparing a pull request. Read [references/model-routing-and-cost.md](references/model-routing-and-cost.md) before selecting worker models, choosing fresh agents versus inherited forks, or reporting cost. For webpage or site implementation, also read [references/parallel-web-build.md](references/parallel-web-build.md) before staffing builders.
+Read [references/contracts.md](references/contracts.md) before producing a blueprint, dispatching implementation work, or preparing a pull request. Read [references/model-routing-and-cost.md](references/model-routing-and-cost.md) before selecting worker models, choosing fresh agents versus inherited forks, or reporting cost. For webpage or site implementation, also read [references/parallel-web-build.md](references/parallel-web-build.md) before staffing builders. For a task whose deliverable is not software — deep research, analysis, a large document, a plan — read [references/general-tasks.md](references/general-tasks.md) for the role and artifact mapping; every other rule in this skill applies unchanged.
 
 The end-to-end flow is:
 
