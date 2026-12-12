@@ -1,0 +1,8 @@
+# The repo has zero package dependencies; GitHub Actions versions are the only
+# supply chain. Dependabot keeps the pinned actions current.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
