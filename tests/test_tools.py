@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VALIDATE = ROOT / "tools" / "validate_config.py"
 EXPORT = ROOT / "tools" / "export_run_report.py"
+DASHBOARD = ROOT / "tools" / "render_run_dashboard.py"
 FIXTURE_RUN = ROOT / "evals" / "benchmark-fixtures" / "t10-resume" / ".swarmagents" / "runs" / "run-01"
 
 
@@ -72,6 +73,20 @@ class TestExportRunReport(unittest.TestCase):
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("MISMATCH", proc.stdout)
 
+
+class TestRenderRunDashboard(unittest.TestCase):
+    def test_fixture_run_renders_html(self):
+        proc = run(DASHBOARD, FIXTURE_RUN, "--strict")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        page = proc.stdout
+        self.assertIn("<!DOCTYPE html>", page)
+        self.assertIn("Run run-01", page)
+        for task in ("BLD-01", "BLD-02", "BLD-03", "BLD-04", "BLD-05"):
+            self.assertIn(task, page)
+        self.assertEqual(page.count("verified (sha256 match)"), 3, page)
+        self.assertIn("Raw work graph", page)
+        # everything untrusted is escaped: no raw angle brackets from content
+        self.assertNotIn("<script", page.lower())
 
 if __name__ == "__main__":
     unittest.main()
