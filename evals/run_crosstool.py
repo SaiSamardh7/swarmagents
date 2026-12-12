@@ -19,6 +19,8 @@ import sys
 import time
 from pathlib import Path
 
+from run import _child_env
+
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "evals" / "benchmark-fixtures"
 TIMEOUT_S = 1800
@@ -28,7 +30,6 @@ ARM_SKILLS = {
     "bare": [],
     "swarmagents": [ROOT / "skills" / "swarmagents"],
     "gstack": [Path.home() / ".claude" / "skills" / "gstack"],
-    "superpowers": [],  # filled at runtime from SUPERPOWERS_SKILLS env (a local clone's skills dir)
 }
 
 ARM_INVOCATION = {
@@ -52,15 +53,6 @@ TASK_PROMPT = (
 )
 
 
-def _child_env():
-    env = dict(os.environ)
-    if env.get("CLAUDECODE"):
-        for key in list(env):
-            if key.startswith(("CLAUDE_", "ANTHROPIC_", "MCP_")) or key == "CLAUDECODE":
-                del env[key]
-    return env
-
-
 def fixture_dir(n: int) -> Path:
     matches = sorted(FIXTURES.glob(f"t{n}-*"))
     assert len(matches) == 1, matches
@@ -74,12 +66,13 @@ def main() -> None:
         shutil.rmtree(ws)
     shutil.copytree(fixture_dir(n), ws,
                     ignore=shutil.ignore_patterns("grade.py", "__pycache__"))
-    skills = list(ARM_SKILLS[arm])
     if arm == "superpowers":
         src = os.environ.get("SUPERPOWERS_SKILLS")
         assert src, "set SUPERPOWERS_SKILLS to the clone's skills directory"
         # the clone keeps one directory per skill; install each one
         skills = sorted(p for p in Path(src).iterdir() if p.is_dir())
+    else:
+        skills = ARM_SKILLS[arm]
     for src in skills:
         dest = ws / ".claude" / "skills" / src.name
         shutil.copytree(src, dest)
@@ -98,7 +91,8 @@ def main() -> None:
     trace = ws / "trace"
     trace.mkdir(exist_ok=True)
     (trace / "session.json").write_text(proc.stdout or "")
-    (trace / "stderr.txt").write_text(proc.stderr or "")
+    if proc.stderr:
+        (trace / "stderr.txt").write_text(proc.stderr)
 
     grader = fixture_dir(n) / "grade.py"
     g = subprocess.run([sys.executable, "-I", str(grader), str(ws)],
