@@ -1,6 +1,6 @@
 {
   "name": "swarmagents",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Approval-gated multi-agent team for Claude Code — code delivery, deep research, analysis, large documents: one orchestrator, parallel specialist workers, independent verification and review gates.",
   "author": {
     "name": "Sai Samardh Sreeramoju"
