@@ -58,13 +58,40 @@ class TestClickAudit(unittest.TestCase):
 
     def test_crawls_linked_pages_once(self):
         urls = [p["url"] for p in self.data["pages"]]
-        self.assertEqual(len(urls), 2, urls)  # / and about.html; /index.html is the same page
+        self.assertEqual(len(urls), 3, urls)  # /, about.html, junk.html; /index.html is the same page
+
+    def junk_on(self, page_name):
+        page = next(p for p in self.data["pages"] if p["url"].endswith(page_name))
+        return page["junk"]
+
+    def test_finds_every_kind_of_leftover_junk(self):
+        kinds = {j["kind"] for j in self.junk_on("junk.html")}
+        self.assertEqual(kinds, {
+            "placeholder text", "broken value", "template leftover", "default page title",
+            "broken image", "placeholder image", "placeholder link", "empty heading",
+            "empty section"}, self.proc.stdout)
+        snippets = " ".join(j["snippet"] for j in self.junk_on("junk.html"))
+        for expected in ("Lorem ipsum", "TODO", "$NaN", "[object Object]", "{{ user.firstName }}"):
+            self.assertIn(expected, snippets)
+
+    def test_leaves_look_alikes_alone(self):
+        snippets = " ".join(j["snippet"] for j in self.junk_on("junk.html"))
+        for innocent in ("null hypothesis", "$25", "hidden paragraph", "let name"):
+            self.assertNotIn(innocent, snippets)
+        self.assertEqual(self.junk_on("about.html"), [])
+        self.assertEqual(self.data["pages"][0]["junk"], [])  # index.html is clean
+
+    def test_click_that_renders_undefined_is_junk(self):
+        greet = next(r for r in self.data["results"] if r["selector"] == "#greet")
+        self.assertEqual(greet["status"], "junk")
+        self.assertIn("Hello, undefined", " ".join(greet["problems"]))
 
     def test_strict_fails_and_report_is_written(self):
         self.assertEqual(self.proc.returncode, 1, self.proc.stdout + self.proc.stderr)
         self.assertGreater(self.data["failing"], 0)
         report = (Path(self.tmp.name) / "index.html").read_text(encoding="utf-8")
         self.assertIn("Save changes", report)
+        self.assertIn("Leftover junk on this page", report)
         self.assertTrue(any((Path(self.tmp.name) / r["shot"]).exists()
                             for r in self.data["results"] if r["shot"]))
 

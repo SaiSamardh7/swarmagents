@@ -9,6 +9,13 @@ these is reported DEAD. A click that throws a JavaScript error, gets an HTTP
 4xx/5xx or a failed request is reported ERROR. Links that land on a 404 are
 BROKEN. Controls another element covers are BLOCKED.
 
+Each page is also scanned for leftover JUNK: placeholder copy (Lorem ipsum,
+TODO), values that failed to render (undefined, NaN, [object Object]), raw
+template syntax ({{ name }}), starter-kit boilerplate, default titles such as
+"React App", broken or placeholder images, example.com links, and empty
+headings or sections. A click that puts junk on screen ("Hello, undefined")
+is reported JUNK too.
+
 It also follows what a click reveals (menus, modals, rows that an "Add" button
 creates) and tests those controls too, and crawls same-origin pages.
 
@@ -48,19 +55,13 @@ except ImportError:  # pragma: no cover - exercised only without playwright
     sys.exit("click_audit needs Playwright:\n"
              "  pip install playwright && python3 -m playwright install chromium")
 
-FAILING = ("dead", "error", "broken", "blocked")
+FAILING = ("dead", "error", "broken", "blocked", "junk")
 DEFAULT_SKIP = (r"\b(log ?out|sign ?out|unsubscribe|delete (my )?account|"
                 r"pay now|place order|buy now|purchase)\b")
 OVERLAY_ATTR = "data-click-audit"
 
-# Finds candidate controls. Returns one record per outermost clickable element.
-DISCOVER_JS = r"""
-(attr) => {
-  const SEL = ['a[href]', 'button', 'input[type=button]', 'input[type=submit]',
-    'input[type=reset]', 'input[type=image]', 'input[type=checkbox]', 'input[type=radio]',
-    'select', 'summary', '[role=button]', '[role=link]', '[role=tab]', '[role=menuitem]',
-    '[role=checkbox]', '[role=switch]', '[role=option]', '[onclick]'].join(',');
-  const isOverlay = el => el.closest && el.closest('[' + attr + ']');
+# Shared by the page scripts below: a stable selector for an element, and visibility.
+JS_HELPERS = r"""
   const uniqueId = el => el.id && document.querySelectorAll('#' + CSS.escape(el.id)).length === 1;
   function cssPath(el) {
     if (uniqueId(el)) return '#' + CSS.escape(el.id);
@@ -84,6 +85,15 @@ DISCOVER_JS = r"""
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'
       && parseFloat(s.opacity || '1') > 0;
   }
+"""
+
+# Finds candidate controls. Returns one record per outermost clickable element.
+DISCOVER_JS = "(attr) => {" + JS_HELPERS + r"""
+  const SEL = ['a[href]', 'button', 'input[type=button]', 'input[type=submit]',
+    'input[type=reset]', 'input[type=image]', 'input[type=checkbox]', 'input[type=radio]',
+    'select', 'summary', '[role=button]', '[role=link]', '[role=tab]', '[role=menuitem]',
+    '[role=checkbox]', '[role=switch]', '[role=option]', '[onclick]'].join(',');
+  const isOverlay = el => el.closest && el.closest('[' + attr + ']');
   function label(el) {
     const lab = el.labels && el.labels[0] ? el.labels[0].innerText.trim() : '';
     const t = el.getAttribute('aria-label') || (el.innerText || '').trim() || lab || el.value
@@ -120,6 +130,74 @@ DISCOVER_JS = r"""
       visible: visible(el),
       disabled: !!(el.disabled || el.getAttribute('aria-disabled') === 'true'),
     });
+  }
+  return out;
+}
+"""
+
+# Finds what builders leave behind: placeholder copy, values that failed to
+# render (undefined, NaN, [object Object]), raw template syntax, starter-kit
+# boilerplate, default titles, broken or placeholder images, and empty blocks.
+# Code samples (<code>, <pre>) and hidden elements are ignored.
+JUNK_JS = "(attr) => {" + JS_HELPERS + r"""
+  const out = [], seen = new Set();
+  const add = (kind, el, snippet) => {
+    const key = kind + '|' + snippet;
+    if (seen.has(key) || out.length >= 60) return;
+    seen.add(key);
+    out.push({kind, selector: el ? cssPath(el) : '', snippet: String(snippet).replace(/\s+/g, ' ').slice(0, 90)});
+  };
+  const shown = el => el.checkVisibility
+    ? el.checkVisibility({opacityProperty: true, visibilityProperty: true,
+                         checkOpacity: true, checkVisibilityCSS: true})
+    : visible(el);
+  const ignored = el => el.closest('script,style,noscript,template,code,pre,kbd,samp,textarea,' +
+                                   '[aria-hidden=true],[' + attr + ']');
+  const around = (text, m) => text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30).trim();
+  const TEXT_RULES = [
+    ['placeholder text', /lorem ipsum|dolor sit amet|consectetur adipiscing|placeholder text|sample text|your (text|title|content|tagline|headline|description|company name|name) (goes )?here|insert [\w ]{1,30} here/i],
+    ['placeholder text', /\b(TODO|FIXME|TBD)\b/],
+    ['broken value', /\[object Object\]|\bNaN\b|Invalid Date/],
+    ['broken value', /(^|[$€£¥₹:=,]\s*)(undefined|null)(?=$|[\s.,;:!?)%])/],
+    ['template leftover', /\{\{[^}]{1,60}\}\}|\$\{[^}]{1,60}\}|\{%[^%]{1,60}%\}|<%=?[^%]{1,60}%>/],
+    ['garbled text', /\uFFFD/],
+  ];
+  if (!document.body) return out;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const el = node.parentElement, text = node.nodeValue;
+    if (!el || !text.trim() || ignored(el) || !shown(el)) continue;
+    for (const [kind, rx] of TEXT_RULES) {
+      const m = rx.exec(text);
+      if (m) add(kind, el, around(text, m));
+    }
+  }
+  const body = document.body.innerText || '';
+  const boiler = /Edit src\/App\.\w+|Get started by editing|Learn React|Click on the Vite and \w+ logos|Welcome to nginx|Congratulations! Your app is running/.exec(body);
+  if (boiler) add('starter boilerplate', null, boiler[0]);
+  const title = document.title.trim();
+  if (!title || /^(Document|React App|Vite App|Vite \+ [\w ]+( \+ TS)?|Create Next App|Untitled( Document)?|Index|My App|App)$/i.test(title))
+    add('default page title', null, title ? `<title>${title}</title>` : 'page has no <title>');
+  for (const img of document.images) {
+    if (ignored(img) || !shown(img)) continue;
+    const src = img.currentSrc || img.getAttribute('src') || '';
+    if (!src) add('broken image', img, 'image has no src');
+    else if (img.complete && img.naturalWidth === 0) add('broken image', img, src);
+    else if (/placeholder|placehold\.(co|it)|dummyimage\.com|picsum\.photos|lorempixel|fakeimg/i.test(src))
+      add('placeholder image', img, src);
+  }
+  for (const a of document.querySelectorAll('a[href*="example.com"], a[href*="example.org"]'))
+    if (!ignored(a) && shown(a)) add('placeholder link', a, a.getAttribute('href'));
+  const MEDIA = 'img,svg,canvas,video,iframe,picture,object,embed,input,select,textarea,button';
+  for (const el of document.querySelectorAll('h1,h2,h3,h4,h5,h6'))
+    if (!ignored(el) && getComputedStyle(el).display !== 'none' && !el.innerText.trim() && !el.querySelector(MEDIA))
+      add('empty heading', el, '<' + el.tagName.toLowerCase() + '> with no text');
+  for (const el of document.querySelectorAll('section,article,main,aside,figure,table,ul,ol,dl,li')) {
+    if (ignored(el) || !visible(el) || el.innerText.trim() || el.querySelector(MEDIA)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height >= 24 && r.width >= 24)
+      add('empty section', el, '<' + el.tagName.toLowerCase() + '> shows as blank space');
   }
   return out;
 }
@@ -232,6 +310,7 @@ class Auditor:
         self.pages = []           # [{url, load_errors, status}]
         self.seen_controls = {}   # (selector, label, href) -> page url, for cross-page dedup
         self.shot_dir = Path(args.out) / "shots"
+        self.seen_junk = set()
         self.shot_n = 0
 
     # ---------- browser plumbing ----------
@@ -336,6 +415,14 @@ class Auditor:
         except PWError:
             return []
 
+    def scan_junk(self, page):
+        if self.args.no_junk:
+            return []
+        try:
+            return page.evaluate(JUNK_JS, OVERLAY_ATTR)
+        except PWError:
+            return []
+
     # ---------- one control ----------
     def replay(self, page, path):
         """Click the controls that reveal a nested control, from a fresh page."""
@@ -395,6 +482,7 @@ class Auditor:
             log["nav_status"] = None
             before_url = page.url
             before_checked = None
+            before_junk = {(j["kind"], j["snippet"]) for j in self.scan_junk(page)}
             try:
                 if ctl["tag"] == "input" and ctl["type"] in ("checkbox", "radio"):
                     before_checked = loc.is_checked()
@@ -412,7 +500,15 @@ class Auditor:
                         return self.finish(res, "skipped", note="select has a single option")
                     loc.select_option(pick)
                 else:
-                    loc.click(timeout=self.args.click_timeout)
+                    try:
+                        loc.click(timeout=self.args.click_timeout)
+                    except PWError as first:
+                        if "intercepts pointer" in str(first):
+                            raise
+                        # Skip links and similar controls only appear once they get
+                        # keyboard focus, which is how a real user reaches them.
+                        loc.focus(timeout=1000)
+                        loc.click(timeout=self.args.click_timeout)
             except PWError as e:
                 msg = str(e).splitlines()[0]
                 detail = next((ln.strip() for ln in str(e).splitlines() if "intercepts pointer" in ln), "")
@@ -423,7 +519,8 @@ class Auditor:
                 return self.finish(res, "blocked", problems=[msg])
 
             self.settle(page)
-            self.collect_effects(page, ctl, res, log, before_url, before_checked, url, path)
+            self.collect_effects(page, ctl, res, log, before_url, before_checked, url, path,
+                                 before_junk)
         finally:
             for p in log["popups"]:
                 try:
@@ -433,7 +530,8 @@ class Auditor:
             ctx.close()
         return res
 
-    def collect_effects(self, page, ctl, res, log, before_url, before_checked, url, path):
+    def collect_effects(self, page, ctl, res, log, before_url, before_checked, url, path,
+                        before_junk=frozenset()):
         eff, probs = res["effects"], res["problems"]
         dom = None
         try:
@@ -449,6 +547,10 @@ class Auditor:
                 eff.append(f"jumped to #{frag}" if frag else "changed the URL hash")
             else:
                 eff.append(f"navigated to {after_url}")
+                # Errors raised while the destination loads belong to that page, which is
+                # audited on its own; they do not make the link that led there an error.
+                for k in ("errors", "bad_responses", "failed"):
+                    log[k].clear()
                 if log["nav_status"] and log["nav_status"] >= 400:
                     probs.append(f"destination returned HTTP {log['nav_status']}")
                     res["status"] = "broken"
@@ -517,9 +619,16 @@ class Auditor:
         if not eff or (href in ("#", "") and eff == ["changed the URL hash"]):
             return self.finish(res, "dead", problems=["clicking it did nothing visible"])
 
+        # The click worked, but did it put junk on screen ("Hello, undefined", "$NaN")?
+        new_junk = []
+        if dom and not navigated:
+            new_junk = [j for j in self.scan_junk(page)
+                        if (j["kind"], j["snippet"]) not in before_junk]
+        probs.extend(f"after the click the page shows {j['kind']}: {j['snippet']!r}" for j in new_junk)
+
         if not navigated and len(path) + 1 < self.args.depth:
             self.find_revealed(page, ctl, url, path)
-        return self.finish(res, "works")
+        return self.finish(res, "junk" if new_junk else "works")
 
     def find_revealed(self, page, ctl, url, path):
         # Anything visible now that is not already queued was revealed by this click
@@ -572,6 +681,32 @@ class Auditor:
         page.screenshot(path=str(self.shot_dir / name), clip=clip)
         return f"shots/{name}"
 
+    def page_junk(self, page, url):
+        """Scan a freshly loaded page for leftovers; the same item in a shared
+        header or footer is reported once, on the first page it appears."""
+        found = []
+        for j in self.scan_junk(page):
+            key = (j["kind"], j["snippet"], j["selector"])
+            if key in self.seen_junk:
+                continue
+            self.seen_junk.add(key)
+            j["shot"] = None
+            if not self.args.no_screens:
+                try:
+                    rect = (page.evaluate(HIGHLIGHT_JS, [j["selector"], j["kind"], OVERLAY_ATTR])
+                            if j["selector"] else None)
+                    if rect and self.args.headed:
+                        page.wait_for_timeout(self.args.pause)
+                    j["shot"] = self.screenshot(page, rect or None)
+                    page.evaluate(CLEAR_JS, OVERLAY_ATTR)
+                except PWError:
+                    pass
+            found.append(j)
+            mark = "\033[35m✗ junk   \033[0m" if sys.stdout.isatty() else "✗ junk   "
+            where = f"  ({j['selector']})" if j["selector"] else ""
+            print(f"   {mark} {j['kind']}: {j['snippet'][:70]!r}{where[:60]}", flush=True)
+        return found
+
     # ---------- pages ----------
     def enqueue_page(self, url):
         key = page_key(url)
@@ -595,6 +730,7 @@ class Auditor:
         info["load_errors"] += [f"request failed: {r}" for r in log["failed"]]
         for e in info["load_errors"]:
             print(f"   ! on load: {e}")
+        info["junk"] = self.page_junk(page, url)
         controls = self.discover(page)
         ctx.close()
 
@@ -648,7 +784,8 @@ class Auditor:
 
     # ---------- output ----------
     MARKS = {"works": ("✓", "32"), "dead": ("✗", "31"), "error": ("✗", "31"),
-             "broken": ("✗", "31"), "blocked": ("!", "33"), "skipped": ("-", "90")}
+             "broken": ("✗", "31"), "junk": ("✗", "35"), "blocked": ("!", "33"),
+             "skipped": ("-", "90")}
 
     def print_line(self, r):
         mark, color = self.MARKS[r["status"]]
@@ -662,8 +799,10 @@ class Auditor:
         counts = {s: sum(r["status"] == s for r in self.results) for s in self.MARKS}
         failing = sum(counts[s] for s in FAILING)
         load_errs = sum(len(p["load_errors"]) for p in self.pages)
+        page_junk = sum(len(p.get("junk", [])) for p in self.pages)
         data = {"target": start, "seconds": round(secs, 1), "pages": self.pages,
-                "counts": counts, "failing": failing, "results": self.results}
+                "counts": counts, "failing": failing, "page_junk": page_junk,
+                "results": self.results}
         out = Path(self.args.out)
         (out / "results.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
         (out / "index.html").write_text(render_html(data), encoding="utf-8")
@@ -671,22 +810,32 @@ class Auditor:
               + ", ".join(f"{v} {k}" for k, v in counts.items() if v))
         if load_errs:
             print(f"{load_errs} error(s) while pages loaded")
+        if page_junk:
+            print(f"{page_junk} leftover-junk item(s) on the pages")
         print(f"report: {(out / 'index.html').resolve()}")
-        return 1 if self.args.strict and (failing or load_errs) else 0
+        return 1 if self.args.strict and (failing or load_errs or page_junk) else 0
 
 
 def render_html(data):
     e = html.escape
     colors = {"works": "#1f8a4c", "dead": "#c0262d", "error": "#c0262d", "broken": "#c0262d",
-              "blocked": "#b26a00", "skipped": "#6b6b7b"}
+              "junk": "#a3268f", "blocked": "#b26a00", "skipped": "#6b6b7b"}
     chips = "".join(f'<span class="chip" style="background:{colors[k]}">{v} {k}</span>'
                     for k, v in data["counts"].items() if v)
-    order = {"dead": 0, "error": 0, "broken": 0, "blocked": 1, "works": 2, "skipped": 3}
+    order = {"dead": 0, "error": 0, "broken": 0, "junk": 0, "blocked": 1, "works": 2, "skipped": 3}
     sections = []
     for p in data["pages"]:
         rows = sorted((r for r in data["results"] if r["page"] == p["url"]),
                       key=lambda r: order[r["status"]])
         errs = "".join(f"<li>{e(x)}</li>" for x in p["load_errors"])
+        junk = []
+        for j in p.get("junk", []):
+            shot = (f'<a href="{e(j["shot"])}"><img src="{e(j["shot"])}" loading="lazy" alt=""></a>'
+                    if j.get("shot") else '<div class="noshot">no screenshot</div>')
+            sel = f'<code class="sel">{e(j["selector"])}</code>' if j["selector"] else ""
+            junk.append(f'<div class="card s-junk">{shot}<div class="body">'
+                        f'<span class="chip" style="background:{colors["junk"]}">{e(j["kind"])}</span>'
+                        f'<ul><li class="bad">{e(j["snippet"])}</li></ul>{sel}</div></div>')
         cards = []
         for r in rows:
             shot = (f'<a href="{e(r["shot"])}"><img src="{e(r["shot"])}" loading="lazy" alt=""></a>'
@@ -703,9 +852,14 @@ def render_html(data):
         sections.append(
             f'<h2>{e(p["url"])}</h2>'
             + (f'<div class="loaderr"><b>Errors while the page loaded</b><ul>{errs}</ul></div>' if errs else "")
+            + (f'<h3>Leftover junk on this page ({len(junk)})</h3>' + "".join(junk) + "<h3>Controls</h3>"
+               if junk else "")
             + ("".join(cards) or "<p>No clickable controls found.</p>"))
-    verdict = ("All clickable controls responded." if not data["failing"]
-               else f'{data["failing"]} control(s) need fixing.')
+    problems = [f'{data["failing"]} control(s) need fixing'] if data["failing"] else []
+    if data.get("page_junk"):
+        problems.append(f'{data["page_junk"]} leftover-junk item(s) on the pages')
+    verdict = ("All clickable controls responded and no leftover junk was found."
+               if not problems else "; ".join(problems) + ".")
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Click audit</title><style>
 body{{margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1c1c28;font:15px/1.5 system-ui,sans-serif}}
@@ -713,7 +867,8 @@ h2{{font-size:1rem;margin-top:2rem;word-break:break-all}} .chip{{color:#fff;bord
 margin-right:.4rem;font-size:.8rem;font-weight:600}} .card{{display:flex;gap:1rem;border:1px solid #e2e2ea;
 border-left:5px solid #ccc;border-radius:6px;padding:.75rem;margin:.6rem 0}}
 .s-dead,.s-error,.s-broken{{border-left-color:#c0262d;background:#fff6f6}} .s-blocked{{border-left-color:#b26a00}}
-.s-works{{border-left-color:#1f8a4c}} .card img{{width:260px;border:1px solid #ddd;border-radius:4px}}
+.s-works{{border-left-color:#1f8a4c}} .s-junk{{border-left-color:#a3268f;background:#fcf4fb}}
+h3{{font-size:.9rem;margin:1.2rem 0 .3rem;color:#444}} .card img{{width:260px;border:1px solid #ddd;border-radius:4px}}
 .noshot{{width:260px;color:#999;font-size:.8rem}} .body ul{{margin:.4rem 0;padding-left:1.1rem}}
 .bad{{color:#c0262d;font-weight:600}} .kind{{color:#6b6b7b;font-size:.85rem}} .sel{{font-size:.75rem;color:#6b6b7b;
 word-break:break-all}} .via{{font-size:.85rem}} .loaderr{{background:#fff6f6;border:1px solid #f1c4c4;
@@ -740,6 +895,8 @@ def main(argv=None):
     ap.add_argument("--no-fill", action="store_true", help="do not fill empty inputs before clicking")
     ap.add_argument("--no-external", action="store_true", help="do not request external links")
     ap.add_argument("--no-screens", action="store_true", help="skip screenshots (faster)")
+    ap.add_argument("--no-junk", action="store_true",
+                    help="skip the leftover-junk scan (placeholder text, undefined/NaN, broken images...)")
     ap.add_argument("--storage-state", help="Playwright storage-state JSON for a signed-in test session")
     ap.add_argument("--wait", type=int, default=500, help="ms to wait for a click's effect (default 500)")
     ap.add_argument("--timeout", type=int, default=15000, help="page/navigation timeout in ms")

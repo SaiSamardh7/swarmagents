@@ -10,7 +10,10 @@
   #modal { display: none; border: 2px solid #333; padding: 1rem; margin-top: 1rem; }
   #modal.open { display: block; }
   #section-two { margin-top: 1rem; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 0; top: 0; }
 </style></head><body>
+<a id="skip" class="skip" href="#section-two" data-expect="works">Skip to content</a>
 <h1>Fixture</h1>
 <input id="task" placeholder="New task">
 <button id="add" data-expect="works">Add task</button>
@@ -23,6 +26,7 @@
 <a id="anchor-bad" href="#nowhere" data-expect="broken">Pricing</a>
 <a id="page-ok" href="about.html" data-expect="works">About</a>
 <a id="page-404" href="missing.html" data-expect="broken">Careers</a>
+<a id="page-junk" href="junk.html" data-expect="works">Team</a>
 <label><input id="agree" type="checkbox" data-expect="works"> I agree</label>
 <div class="card" id="card" data-expect="works">Clickable card</div>
 <span id="cover-wrap"><button id="covered" data-expect="blocked">Hidden behind overlay</button><span id="cover"></span></span>
