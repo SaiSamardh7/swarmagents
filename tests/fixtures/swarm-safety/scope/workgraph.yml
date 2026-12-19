@@ -1,0 +1,7 @@
+run_id: fixture
+items:
+  - {id: A-01, title: parser, with a comma, status: active, wave: 1, depends_on: [], writes: [tools/a.py, tests/test_a.py, tests/fixtures/a/**]}
+  - {id: B-01, title: docs and scripts, status: review, wave: 1, depends_on: [A-01], writes: [docs/**, scripts/*.sh]}
+  - {id: C-01, title: shared helper, status: done, wave: 0, depends_on: [], writes: [shared/util.py]}
+  - {id: D-01, title: ci wiring, status: active, wave: 2, depends_on: [], writes: [.github/workflows/ci.yml, ci/**]}
+  - {id: E-01, title: later work, status: ready, wave: 3, depends_on: [A-01], writes: [later/**]}

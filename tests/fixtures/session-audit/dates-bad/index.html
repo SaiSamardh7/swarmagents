@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Orders (defects)</title>
+<link rel="alternate" hreflang="en" href="/en/"><link rel="alternate" hreflang="de" href="/de/"></head>
+<body>
+<h1>Orders</h1>
+<!-- invalid-date: a date built from a missing value -->
+<p id="invalid">Shipped: <span id="shipped"></span></p>
+<!-- raw-timestamp: ISO string and a bare epoch shown to the reader -->
+<p>Created 2026-12-18T10:30:00Z</p>
+<p>Updated: 1766053800</p>
+<!-- time-ignores-timezone: the same text in every zone, no zone label -->
+<p>Meeting at <time datetime="2026-12-18T10:30:00Z">10:30 AM</time></p>
+<!-- ambiguous-date: 3 April or 4 March? -->
+<p>Invoice date 03/04/2026</p>
+<!-- locale-ignored: the page speaks two languages but formats for en-US only -->
+<p>Total: <span id="total"></span></p>
+<script>
+  document.getElementById('shipped').textContent = new Date('not a date').toLocaleDateString();
+  document.getElementById('total').textContent = '1,234.56';
+</script>
+</body></html>

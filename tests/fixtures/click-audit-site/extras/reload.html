@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- Fixture for the click audit's --check-reload: only "Add note" loses its change on reload. -->
+<html lang="en"><head><meta charset="utf-8"><title>Reload fixture</title></head><body>
+<h1>Notes</h1>
+<input id="note-text" placeholder="Note">
+<button id="add-note">Add note</button>
+<button id="add-saved">Add saved note</button>
+<button id="toggle">Show details</button>
+<p id="details" hidden>Details are shown here.</p>
+<ul id="notes"></ul>
+<script>
+  const list = document.getElementById('notes');
+  const show = text => { const li = document.createElement('li'); li.textContent = text; list.append(li); };
+  const stored = () => JSON.parse(localStorage.getItem('notes') || '[]');
+  stored().forEach(show);   // only the saved notes come back after a reload
+  const text = () => document.getElementById('note-text').value;
+  // Planted defect: the note lives in memory only.
+  document.getElementById('add-note').addEventListener('click', () => show(text()));
+  // Look-alike: the same action, written to localStorage.
+  document.getElementById('add-saved').addEventListener('click', () => {
+    localStorage.setItem('notes', JSON.stringify(stored().concat(text())));
+    show(text());
+  });
+  // Toggle: changes the page, is not a save action, must never be flagged.
+  document.getElementById('toggle').addEventListener('click', () => {
+    const d = document.getElementById('details'); d.hidden = !d.hidden;
+  });
+</script></body></html>

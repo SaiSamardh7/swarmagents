@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 evals/results/
+# default output folders of the check scripts
+*-report/
+check-report/

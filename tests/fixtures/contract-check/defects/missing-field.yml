@@ -1,0 +1,6 @@
+task_id: FE-01
+title: header
+role: frontend
+objective: build the header
+rationale: its own item because it is visual only
+status: ready

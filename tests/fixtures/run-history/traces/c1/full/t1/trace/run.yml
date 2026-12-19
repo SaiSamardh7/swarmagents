@@ -1,0 +1,24 @@
+task: t1-landing-page
+arm: full-swarm (unconditional)
+worker_launches: 2
+agents:
+  - agent: builder
+    model: claude-sonnet-5-5
+    context_mode: fresh
+    tokens_total: 300
+  - agent: reviewer
+    model: claude-sonnet-5-5
+    context_mode: fresh
+    tokens_total: 500
+  - agent: orchestrator
+    model: claude-fable-5 (session model)
+    tokens: not-reported
+tokens_total_measured: 800
+recovery_rounds: 1
+recoveries:
+  - {id: REC-1, root_cause: implementation-defect, evidence: review high - overlap on mobile, no focus ring; fixed}
+verification: review caught two issues, repaired
+gates:
+  qa: pass
+  review: changes-required -> repaired -> accepted
+defects_found_after_completion: 0 (post-repair)

@@ -25,6 +25,11 @@ class TestValidateConfig(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("OK", proc.stdout)
 
+    def test_help_is_not_read_as_a_file_name(self):
+        proc = run(VALIDATE, "--help")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("usage:", proc.stdout)
+
     def test_invalid_config_is_rejected(self):
         bad = (
             "models:\n  wizard: gpt\n"

@@ -1,0 +1,10 @@
+task_id: BE-01
+status: success
+summary: built the orders model
+artifacts: [src/BE-01.py]
+changes: [added the model]
+verification:
+  commands: [python3 -m unittest]
+  result: 3 tests pass
+blockers: []
+next_actions: []

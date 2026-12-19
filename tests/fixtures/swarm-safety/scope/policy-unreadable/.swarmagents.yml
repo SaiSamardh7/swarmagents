@@ -1,0 +1,2 @@
+policy:
+  required_checks: [dep_audit]

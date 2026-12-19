@@ -1,0 +1,18 @@
+task_id: FE-03
+title: nav
+role: frontend
+objective: build the nav
+non_goals: []
+depends_on: []
+parent_task: null
+wave: 1
+retry_limit: 1
+inputs: []
+ownership: [web/nav.html]
+shared_contracts: []
+acceptance_criteria: [AC-003]
+expected_artifacts: [web/nav.html]
+verification:
+  commands: [open the page]
+status: ready
+rationale: its own file

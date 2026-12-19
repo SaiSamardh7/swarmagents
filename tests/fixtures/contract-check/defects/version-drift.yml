@@ -1,0 +1,18 @@
+task_id: BE-04
+title: refunds
+role: backend
+objective: add refunds
+non_goals: []
+depends_on: [BE-01]
+parent_task: null
+wave: 2
+retry_limit: 1
+inputs: []
+ownership: {read_scope: [], write_scope: [src/refund.py], interfaces: []}
+shared_contracts:
+  - {name: orders-api, version: "2.0", artifact: contracts/orders.yml}
+acceptance_criteria: [AC-006]
+expected_artifacts: [src/refund.py]
+verification: [python3 -m unittest]
+status: blocked
+rationale: reads the orders API v2

@@ -1,0 +1,28 @@
+task_id: BE-02
+title: build BE-02
+role: backend
+objective: implement the BE-02 slice
+non_goals: [no schema changes]
+depends_on: [BE-01]
+parent_task: null
+wave: 2
+model_tier: null
+budget:
+  tokens: null
+  cost: null
+deadline: null
+retry_limit: 1
+inputs: [docs/spec.md]
+ownership:
+  read_scope: ["src/**"]
+  write_scope: [src/BE-02.py]
+  interfaces: [orders API]
+shared_contracts:
+  - name: orders-api
+    version: "1.0"
+    artifact: contracts/orders.yml
+acceptance_criteria: [AC-001]
+expected_artifacts: [src/BE-02.py]
+verification: [python3 -m unittest]
+status: ready
+rationale: needs the BE-01 model first

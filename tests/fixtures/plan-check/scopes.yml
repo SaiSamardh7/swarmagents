@@ -1,0 +1,6 @@
+run_id: planted-scopes
+items:
+  - {id: A-01, title: build the page, status: ready, wave: 1, depends_on: []}
+  - {id: B-01, title: build the engine, status: ready, wave: 1, depends_on: [], writes: [src/**]}
+  - {id: C-01, title: build the cli, status: ready, wave: 1, depends_on: [], writes: [lib/cli.py]}
+  - {id: QA-01, title: testing gate, status: blocked, wave: 2, depends_on: [A-01, B-01, C-01], writes: []}

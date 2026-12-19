@@ -1,0 +1,4 @@
+run_id: planted-cycle
+items:
+  - {id: A-01, title: first, status: blocked, depends_on: [B-01], writes: [src/a.py]}
+  - {id: B-01, title: second, status: blocked, depends_on: [A-01], writes: [src/b.py]}

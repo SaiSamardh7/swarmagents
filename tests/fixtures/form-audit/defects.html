@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Form audit: defective forms</title>
+<style>body{font:15px system-ui;margin:1rem}form{margin:0 0 1.5rem;border:1px solid #ccc;padding:.5rem}.wrap{overflow-wrap:anywhere}.nowrap{white-space:nowrap}</style></head>
+<body>
+<h1>Defective forms</h1>
+
+<form id="f-crash"><label>Name <input name="name"></label> <button>Save</button><div id="o-crash" role="status"></div></form>
+<script>
+document.getElementById('f-crash').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = e.target.elements.name.value;
+  if (/[^\x00-\x7f]/.test(v)) throw new Error('cannot handle non-ASCII text');
+  document.getElementById('o-crash').textContent = 'Thanks';
+});
+</script>
+
+<form id="f-inject"><label>Comment <input name="comment"></label> <button>Post</button><div id="o-inject" class="wrap" role="status"></div></form>
+<script>
+document.getElementById('f-inject').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-inject').innerHTML = 'You wrote: ' + e.target.elements.comment.value;
+});
+</script>
+
+<form id="f-nofeedback" novalidate><label>Name <input name="name" aria-required="true"></label> <button>Join</button><div id="o-nofeedback" role="status"></div></form>
+<script>
+document.getElementById('f-nofeedback').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!e.target.elements.name.value.trim()) return;
+  document.getElementById('o-nofeedback').textContent = 'Thanks';
+});
+</script>
+
+<form id="f-email" novalidate><label>Email <input type="email" name="email"></label> <button>Subscribe</button><div id="o-email" role="status"></div></form>
+<script>
+document.getElementById('f-email').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-email').textContent = 'Thanks for subscribing';
+});
+</script>
+
+<form id="f-long"><label>Nickname <input name="nick"></label> <button>Set</button><div id="o-long" class="nowrap" role="status"></div></form>
+<script>
+document.getElementById('f-long').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-long').textContent = e.target.elements.nick.value;
+});
+</script>
+
+<form id="f-space"><label>Name <input name="name" required></label> <button>Join</button><div id="o-space" role="status"></div></form>
+<script>
+document.getElementById('f-space').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-space').textContent = 'Thanks';
+});
+</script>
+
+<form id="f-badvalid"><label>Note <input name="note"></label> <button>Send</button><div id="o-badvalid" role="status"></div></form>
+<script>
+document.getElementById('f-badvalid').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-badvalid').textContent = 'Error: something went wrong, please try again.';
+});
+</script>
+
+<form id="f-assoc" novalidate><label>Name <input name="name" aria-required="true"></label> <button>Go</button>
+  <div class="msg" id="m-assoc"></div><div id="o-assoc" role="status"></div></form>
+<script>
+document.getElementById('f-assoc').addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = e.target.elements.name.value.trim() !== '';
+  document.getElementById('m-assoc').textContent = ok ? '' : 'Please enter your name.';
+  document.getElementById('o-assoc').textContent = ok ? 'Thanks' : '';
+});
+</script>
+
+<form id="f-custom"><div role="combobox" tabindex="0" aria-expanded="false">Pick a country</div> <input name="city"> <button>Go</button></form>
+</body></html>

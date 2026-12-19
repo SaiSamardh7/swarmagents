@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Busy loop</title></head>
+<body><h1>Busy loop</h1><p>The script below blocks the main thread for 400 ms.</p>
+<script>var t = Date.now(); while (Date.now() - t < 400) {}</script>
+</body></html>

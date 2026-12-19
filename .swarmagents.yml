@@ -1,0 +1,27 @@
+# Recorded by the swarmagents orchestrator on its first run in this project
+# (2026-12-18), from the user's answer to the model-selection question.
+models:
+  orchestrator: claude-opus-5-5
+  product_requirements: claude-sonnet-5-5
+  frontend: claude-sonnet-5-5
+  backend: claude-sonnet-5-5
+  database_integration: claude-sonnet-5-5
+  tester_qa: claude-sonnet-5-5       # QA helpers drop a tier: claude-haiku-5-5
+  code_reviewer: claude-opus-5-5
+  deployment: claude-sonnet-5-5
+execution:
+  mode: persistent
+  optimize_for: balanced
+  prefer_fresh_workers: true
+  allow_inherited_forks: false
+  max_active_workers: auto
+  max_worker_launches: auto
+  max_repair_rounds: auto
+cost_reporting:
+  enabled: true
+  currency: USD
+  token_budget: 8000000
+  cost_budget: null
+  checkpoints_percent: [50, 80, 100]
+  on_budget_exhausted: ask
+  rates: {}  # none configured; costs are reported as unknown, never guessed

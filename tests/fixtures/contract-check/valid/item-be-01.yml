@@ -1,0 +1,28 @@
+task_id: BE-01
+title: build BE-01
+role: backend
+objective: implement the BE-01 slice
+non_goals: [no schema changes]
+depends_on: []
+parent_task: null
+wave: 1
+model_tier: null
+budget:
+  tokens: null
+  cost: null
+deadline: null
+retry_limit: 1
+inputs: [docs/spec.md]
+ownership:
+  read_scope: ["src/**"]
+  write_scope: [src/BE-01.py]
+  interfaces: [orders API]
+shared_contracts:
+  - name: orders-api
+    version: "1.0"
+    artifact: contracts/orders.yml
+acceptance_criteria: [AC-001]
+expected_artifacts: [src/BE-01.py]
+verification: [python3 -m unittest]
+status: ready
+rationale: independent of the UI work, so it can run beside it; balanced tier is enough

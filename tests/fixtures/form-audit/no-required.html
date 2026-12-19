@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Form audit: no required attribute</title></head>
+<body>
+<h1>Script-only validation</h1>
+
+<form id="f-emptycrash"><label>Name <input name="name"></label> <button>Save</button><div id="o-emptycrash" role="status"></div></form>
+<script>
+document.getElementById('f-emptycrash').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = e.target.elements.name.value;
+  if (v === '') throw new Error('name is empty');
+  document.getElementById('o-emptycrash').textContent = 'Thanks';
+});
+</script>
+</body></html>

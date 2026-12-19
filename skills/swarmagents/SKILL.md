@@ -7,7 +7,7 @@ description: Coordinate substantial multi-part work — apps and websites, and e
 
 Act as the sole user-facing orchestrator for a specialist team of worker agents. Clarify the product before implementation, convert the agreed intent into a blueprint and dependency-aware work graph, delegate bounded tasks to the right agent group, integrate and validate the result, and prepare delivery. Keep all external mutations within the user's authorization.
 
-Read [references/contracts.md](references/contracts.md) before producing a blueprint, dispatching implementation work, or preparing a pull request. Read [references/model-routing-and-cost.md](references/model-routing-and-cost.md) before selecting worker models, choosing fresh agents versus inherited forks, or reporting cost. For webpage or site implementation, also read [references/parallel-web-build.md](references/parallel-web-build.md) before staffing builders. For a task whose deliverable is not software — deep research, analysis, a large document, a plan — read [references/general-tasks.md](references/general-tasks.md) for the role and artifact mapping; every other rule in this skill applies unchanged.
+Read [references/contracts.md](references/contracts.md) before producing a blueprint, dispatching implementation work, or preparing a pull request. Read [references/model-routing-and-cost.md](references/model-routing-and-cost.md) before selecting worker models, choosing fresh agents versus inherited forks, or reporting cost. For webpage or site implementation, also read [references/parallel-web-build.md](references/parallel-web-build.md) before staffing builders. Read [references/checks.md](references/checks.md) before the Testing Gate: it lists the check scripts that give the gate its evidence. For a task whose deliverable is not software — deep research, analysis, a large document, a plan — read [references/general-tasks.md](references/general-tasks.md) for the role and artifact mapping; every other rule in this skill applies unchanged.
 
 The end-to-end flow is:
 
@@ -167,6 +167,8 @@ Turn the blueprint into work items with dependencies, ownership boundaries, acce
 
 For a webpage or site, establish shared contracts before parallel implementation: route and page map, design tokens, component boundaries, data types, API schemas, state ownership, and file ownership. Use the decomposition and example task map in `references/parallel-web-build.md`.
 
+For a common shape of project (a landing page, a small CRUD app, a REST API with a database, a research report, a data analysis), [references/starter-plans.md](references/starter-plans.md) offers a work graph to adapt. It is a starting point to size from the real work, never a staffing target.
+
 Staff within the selected mode. If a layer cannot be safely divided into independently testable write scopes, use one owner there. Count a proposed worker only when its deliverable can be accepted or rejected independently. If multiple approaches are genuinely valuable, use bounded prototypes only when their decision value justifies their extra contexts.
 
 ### 5. Parallel Wave Scheduling
@@ -212,6 +214,8 @@ The QA owner derives tests from the blueprint's acceptance criteria and verifies
 
 When the product has a clickable UI, the browser tier includes a click audit: run `scripts/click_audit.py` (in this skill's directory) against the running local or staging build — `python3 scripts/click_audit.py <url-or-build-dir> --strict -o <run-dir>/click-audit`. It clicks every button, link, tab, menu item, checkbox, and select, including controls a click reveals (menus, modals, newly added rows), crawls same-origin pages, and reports each control as works, dead (no effect), error (JavaScript error or failed request), broken (404 or missing anchor), junk (the click puts `undefined`, `NaN`, or similar on screen), or blocked (covered or unclickable). It also scans every page for leftover junk: placeholder copy (Lorem ipsum, TODO), values that failed to render (`undefined`, `NaN`, `[object Object]`), raw template syntax, starter-kit boilerplate, default titles such as "React App", broken or placeholder images, example.com links, and empty headings or sections. A rendered control is not evidence that it works: any dead, error, broken, junk, or blocked control, and any leftover junk on a page, is a defect routed to its owning task, unless the blueprint says the control is intentionally inert or the content is intentionally a placeholder. Record the counts and the report path in the Verification Report. If Playwright is not installed, install it (`pip install playwright && python3 -m playwright install chromium`) or disclose that the click audit did not run; never point it at production, because it really clicks everything.
 
+The same `scripts/` directory holds a check for most other surfaces: forms, accessibility, layout, visual change, performance, sessions, launch readiness, documents and citations, spreadsheets and slides, APIs, command-line tools, databases, secrets, dependencies, and a deployed build. `references/checks.md` says what each one catches and what it does not. Run the ones that match what the candidate actually is, and no others: `python3 scripts/check.py run --site <url-or-build-dir> --docs <files> --project <dir> --strict -o <run-dir>/checks` starts every check the given targets allow and lists the rest as not configured. Read the reports, do not just count them: a `fail` goes to the recovery loop, a `warn` is a judgment the QA owner makes and records, and a check that could not run or reported `skip` is recorded as not verified, never as a pass. A clean report supplements the acceptance-criteria tests; it does not replace them.
+
 On any failure, invoke the Managerial Recovery Loop.
 
 The testing gate passes only when required acceptance criteria and repository checks pass, or when the user explicitly accepts a documented exception.
@@ -234,7 +238,7 @@ Treat silence, ambiguity, or approval of an earlier phase as no approval — and
 
 ### 11. Post-Deploy Verification
 
-After an approved deploy, the Orchestrator or designated Deployment agent verifies the running system against the blueprint's success measures (health checks, smoke tests, key journeys) and reports the result. A failed verification triggers the rollback plan and the Managerial Recovery Loop.
+After an approved deploy, the Orchestrator or designated Deployment agent verifies the running system against the blueprint's success measures (health checks, smoke tests, key journeys) and reports the result. `scripts/deploy_verify.py` covers the mechanical part: it smoke-tests the given paths, checks the health endpoint, and confirms the live version matches the approved commit, using GET requests only. A failed verification triggers the rollback plan and the Managerial Recovery Loop.
 
 ## Run State and Resume
 

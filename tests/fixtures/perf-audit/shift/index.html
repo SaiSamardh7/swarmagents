@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Layout shift</title>
+<style>body{margin:0;font:16px system-ui}#hero{height:500px;background:#cde}</style></head>
+<body><div id="hero">Hero content</div>
+<script>
+// Insert a banner above the hero well after load: everything below it jumps down.
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    var b = document.createElement("div");
+    b.style.cssText = "height:200px;background:#fc9";
+    b.textContent = "Late banner";
+    document.body.insertBefore(b, document.body.firstChild);
+  }, 300);
+});
+</script></body></html>

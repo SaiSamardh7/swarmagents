@@ -1,0 +1,7 @@
+[
+  {"args": ["greet", "ada"], "exit": 1},
+  {"args": ["count", "2"], "stdout_contains": ["1 2 3"]},
+  {"args": ["greet", "bob"], "stdout_not_contains": ["hello"]},
+  {"args": ["count", "-1"], "stderr_contains": ["no such thing"]},
+  {"args": ["greet", "eve"], "stdout_contains": ["hello, eve"]}
+]

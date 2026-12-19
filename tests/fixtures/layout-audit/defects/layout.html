@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout</title>
+<style>body{margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif}
+#clip{width:120px;overflow:hidden;white-space:nowrap}
+#over{margin:24px 0 -24px;font-size:28px;line-height:1.2;position:relative}
+#under{margin-top:0}
+#tiny{width:30px;height:30px;padding:0}</style></head>
+<body><h1>Dashboard</h1>
+<!-- planted: cut-off text without an ellipsis -->
+<h2 id="clip">Quarterly operating performance summary</h2>
+<!-- planted: a heading pulled down over the paragraph below it -->
+<h3 id="over">Overlapping heading</h3>
+<p id="under">This paragraph sits underneath the heading above, so the two lines of text land on top of each other.</p>
+<!-- planted: a 30px button, too small for a thumb on the phone -->
+<p><button id="tiny" type="button">Go</button></p>
+</body></html>

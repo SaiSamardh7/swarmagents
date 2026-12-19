@@ -1,0 +1,7 @@
+run_id: lookalikes
+mode: lean
+items:
+  - {id: A-01, title: first module, status: ready, wave: 1, depends_on: [], writes: [src/a.py]}
+  - {id: B-01, title: second module, status: ready, wave: 1, depends_on: [], writes: [src/b.py]}
+  - {id: C-01, title: extend first module, status: blocked, wave: 2, depends_on: [A-01], writes: [src/a.py]}
+  - {id: D-01, title: publish site, status: blocked, wave: 3, depends_on: [B-01, C-01], writes: [site/**]}

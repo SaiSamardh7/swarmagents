@@ -34,8 +34,65 @@ th { background: #f1f1f5; }
 .hash-none { color: #6b6b7b; }
 pre { background: #f6f6f9; border: 1px solid #e2e2ea; border-radius: 4px;
       padding: 0.75rem; overflow-x: auto; }
+.graph { max-width: 100%; height: auto; }
+.node rect { fill: #f1f1f5; stroke: #6b6b7b; stroke-width: 1.5; }
+.n-done rect { fill: #e7f5ec; stroke: #19703d; }
+.n-ready rect, .n-active rect { fill: #fff7e0; stroke: #b26a00; }
+.n-blocked rect { fill: #fdeaea; stroke: #b42318; }
+.n-review rect { fill: #e8f0fd; stroke: #2457b3; }
+.node text { font: 12px system-ui, sans-serif; fill: #1c1c28; }
+.node .nid { font-weight: 700; }
+.edge { fill: none; stroke: #6b6b7b; stroke-width: 1.4; }
 .meta dt { font-weight: 600; } .meta dd { margin: 0 0 0.5rem; }
 """
+
+
+NODE_W, NODE_H, COL_GAP, ROW_GAP, PAD = 200, 48, 70, 16, 12
+
+
+def render_graph(items):
+    """Task dependency graph as inline SVG: one column per wave, an edge per
+    `depends_on`, node colour by status. Items with no wave share a last column."""
+    esc = html.escape
+    columns = {}
+    for item in items:
+        columns.setdefault(item.get("wave"), []).append(item)
+    keys = sorted(k for k in columns if k is not None) + ([None] if None in columns else [])
+    pos = {}
+    for c, key in enumerate(keys):
+        for r, item in enumerate(columns[key]):
+            pos.setdefault(item.get("id"), (PAD + c * (NODE_W + COL_GAP), PAD + 20 + r * (NODE_H + ROW_GAP)))
+    width = PAD * 2 + len(keys) * NODE_W + (len(keys) - 1) * COL_GAP
+    height = PAD * 2 + 20 + max(len(v) for v in columns.values()) * (NODE_H + ROW_GAP)
+    parts = [f'<svg class="graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+             f'width="{width}" role="img" aria-label="Task dependency graph">'
+             '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" '
+             'orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b6b7b"/></marker></defs>']
+    for c, key in enumerate(keys):
+        label = "no wave" if key is None else f"wave {key}"
+        parts.append(f'<text x="{PAD + c * (NODE_W + COL_GAP)}" y="{PAD + 8}" font-size="12" '
+                     f'font-family="system-ui, sans-serif" fill="#6b6b7b">{label}</text>')
+    for item in items:
+        for dep in item.get("depends_on", []):
+            if dep in pos and item.get("id") in pos:
+                x1, y1 = pos[dep][0] + NODE_W, pos[dep][1] + NODE_H / 2
+                x2, y2 = pos[item["id"]][0], pos[item["id"]][1] + NODE_H / 2
+                dx = (x2 - x1) / 2 if x2 > x1 else COL_GAP
+                parts.append(f'<path class="edge" d="M{x1},{y1} C{x1 + dx},{y1} {x2 - dx},{y2} {x2},{y2}" '
+                             f'marker-end="url(#arrow)"><title>{esc(item["id"])} depends on {esc(dep)}</title></path>')
+    for item in items:
+        x, y = pos[item.get("id")]
+        status, title = item.get("status", "?"), item.get("title", "")
+        short = title if len(title) <= 30 else title[:29] + "…"
+        parts.append(f'<g class="node n-{esc(status)}"><title>{esc(item.get("id", "?"))}: {esc(title)} ({esc(status)})</title>'
+                     f'<rect x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" rx="6"/>'
+                     f'<text class="nid" x="{x + 8}" y="{y + 19}">{esc(item.get("id", "?"))}</text>'
+                     f'<text x="{x + 8}" y="{y + 37}">{esc(short)}</text></g>')
+    parts.append("</svg>")
+    has_links = any(i.get("depends_on") for i in items)
+    note = "" if has_links else ("<p>This work graph records no dependencies, so the tasks are "
+                                 "listed without edges.</p>")
+    return "<h2>Task dependency graph</h2>" + note + "".join(parts)
 
 
 def render(run_dir):
@@ -78,6 +135,7 @@ def render(run_dir):
                     f'<td>{esc(item.get("artifact", item.get("acceptance", "")))}</td>'
                     f'<td class="{klass}">{esc(symbol)} ({esc(note)})</td></tr>')
             out.append("</table>")
+            out.append(render_graph(items))
     else:
         out.append("<p>No workgraph.yml in this run directory.</p>")
 

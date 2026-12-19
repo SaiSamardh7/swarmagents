@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Off-site form</title></head>
+<body>
+<h1>Newsletter</h1>
+<!-- The form posts to another origin (__OTHER__): the audit must not click its submit control. -->
+<form id="news" action="__OTHER__/collect-click" method="post">
+  <label>Email <input type="email" name="email"></label>
+  <button id="news-go" type="submit">Join the list</button>
+</form>
+<!-- A control with its own formaction on another origin, inside a same-origin form. -->
+<form id="own" action="/own" method="post" onsubmit="return false">
+  <label>Name <input name="name"></label>
+  <button id="own-formaction" formaction="__OTHER__/collect-formaction" type="submit">Send elsewhere</button>
+</form>
+<!-- Controls that must still be audited. -->
+<button id="ok-btn" type="button" onclick="document.getElementById('out').textContent = 'Clicked'">Show message</button>
+<p id="out"></p>
+<a id="plain-link" href="__OTHER__/about">About us (another site)</a>
+</body></html>

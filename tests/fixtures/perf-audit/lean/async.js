@@ -1,0 +1,1 @@
+window.async=1;

@@ -1,0 +1,16 @@
+task_id: BE-06
+title: audit log
+role: backend
+objective: add an audit log
+non_goals: []
+depends_on: []
+parent_task: null
+wave: 1
+retry_limit: 1
+inputs: []
+ownership: {read_scope: [], write_scope: [src/audit.py], interfaces: []}
+shared_contracts: [{name: orders-api, version: "2.0"}]
+acceptance_criteria: [AC-007]
+expected_artifacts: [src/audit.py]
+verification: [python3 -m unittest]
+status: ready

@@ -1,0 +1,6 @@
+run_id: run-01
+blueprint: fixture with a decision log
+items:
+  - {id: B-01, title: first, status: done, wave: 1, depends_on: []}
+  - {id: B-02, title: second, status: active, wave: 1, depends_on: []}
+  - {id: B-03, title: third, status: blocked, wave: 2, depends_on: [B-02]}

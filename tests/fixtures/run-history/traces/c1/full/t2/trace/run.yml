@@ -1,0 +1,12 @@
+task: t2-bug-fix
+arm: full (unconditional swarm)
+worker_launches: 3
+agents:
+  - {agent: builder, model: claude-sonnet, context_mode: fresh, tokens_total: 700}
+  - {agent: qa, model: claude-sonnet, context_mode: fresh, tokens_total: 500}
+tokens_total_measured: 1200
+recovery_rounds: 1
+verification: tests pass; one defect noted later
+gates: {qa: pass, review: approve}
+defects_found_after_completion:
+  - {id: D1, severity: low, note: "typo in the error message"}

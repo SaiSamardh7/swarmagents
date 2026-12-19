@@ -1,0 +1,30 @@
+# Copy this file to .github/workflows/swarmagents-check.yml in your repository.
+name: swarmagents check
+
+on:
+  pull_request:
+
+# Least privilege: read the code, write the pull-request comment, nothing else.
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Placeholder: build your site so the checks have something to open.
+      # - name: Build the site
+      #   run: |
+      #     npm ci
+      #     npm run build        # writes ./dist
+
+      - uses: OWNER/REPO/.github/actions/swarmagents-check@v1
+        with:
+          site: dist           # URL or built directory; local or staging only
+          docs: README.md      # space-separated Markdown files, or remove
+          project: .
+          strict: "true"
+          comment: "true"

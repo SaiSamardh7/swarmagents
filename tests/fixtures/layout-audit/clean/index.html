@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clean responsive page</title>
+<style>
+/* a declared web font that no text uses: never requested, must not be flagged */
+@font-face{font-family:"UnusedWeb";src:url(fonts/never-requested.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:0 16px;display:flex;align-items:center;gap:12px}
+header a,header button{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px}
+.bell{position:relative;display:inline-block;font-size:20px}
+.badge{position:absolute;top:-6px;right:-10px;background:#c00;color:#fff;font-size:11px;border-radius:8px;padding:0 4px}
+main{max-width:60rem;margin:0 auto;padding:16px}
+h1{line-height:1.05;margin:0 0 .25rem}
+.hero{position:relative;padding:24px;background:#eef}
+.hero .glow{position:absolute;inset:0;background:radial-gradient(#fff8,transparent);pointer-events:none}
+.hero h2,.hero p{position:relative;margin:0 0 8px}
+.cols{display:flex;flex-wrap:wrap;gap:16px}.cols>section{flex:1 1 16rem}
+.scroller{overflow-x:auto}table{min-width:600px;border-collapse:collapse}td{padding:4px 12px;border:1px solid #ccc}
+.trunc{width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.long{overflow-wrap:anywhere}
+.btn{min-height:44px;padding:0 16px}
+.check{display:flex;align-items:center;min-height:44px;gap:8px}
+.drawer{position:fixed;top:0;left:0;width:240px;transform:translateX(-100%)}
+img{max-width:100%;height:auto}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<nav class="drawer" aria-hidden="true"><a href="more.html">Drawer link</a></nav>
+<header><a href="index.html">Home</a><a href="more.html">More</a>
+<span class="bell" aria-hidden="true">&#128276;<span class="badge">3</span></span>
+<button type="button" class="btn">Menu</button></header>
+<main id="main">
+<h1>Responsive look-alikes</h1>
+<p>Tight line-height above, a sentence with an <a href="more.html">inline link</a> in it, and long words that wrap.</p>
+<div class="hero"><div class="glow"></div><h2>Text over a decorative overlay</h2><p>The overlay has no text of its own.</p></div>
+<div class="cols"><section><h3>Left column</h3><p>Columns sit side by side on desktop and stack on a phone.</p></section>
+<section><h3>Right column</h3><p class="long">https://example.test/a/very/long/path/that/would/otherwise/overflow/the/column/on/a/phone</p></section></div>
+<div class="scroller"><table><tr><td>Starter plan</td><td>Team plan</td><td>Business plan</td><td>Enterprise plan</td></tr></table></div>
+<p class="trunc">An intentionally truncated title that is much too long</p>
+<p><span class="sr-only">Screen reader only text that is wider than its one pixel box</span></p>
+<label class="check"><input type="checkbox"> Remember me</label>
+<p><button type="button" class="btn">Save</button></p>
+<img src="img/ok-640.png" width="320" height="320" alt="">
+<img src="img/small.png" style="width:100%;max-width:200px;aspect-ratio:1/1" alt="">
+<picture><source srcset="img/photo.webp" type="image/webp"><img src="img/photo.png" width="320" height="180" alt=""></picture>
+</main></body></html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Images</title>
+<style>body{margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif}img{display:block;max-width:100%;height:auto;margin:8px 0}</style></head>
+<body><h1>Gallery</h1>
+<!-- planted: 1600px file shown at 100px -->
+<img src="img/huge-1600.png" width="100" height="100" alt="">
+<!-- planted: no width/height, no aspect-ratio -->
+<img src="img/small.png" alt="">
+<!-- planted: heavy files. The test writes these (random bytes) into a temp copy; they are not committed. -->
+<img src="img/heavy-warn.png" width="256" height="480" alt="">
+<img src="img/heavy-fail.png" width="256" height="1400" alt="">
+<img src="img/legacy.png" width="256" height="280" alt="">
+</body></html>

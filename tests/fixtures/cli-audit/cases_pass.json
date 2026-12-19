@@ -1,0 +1,6 @@
+[
+  {"args": ["greet", "ada"], "exit": 0, "stdout_contains": ["hello, ada"], "stdout_not_contains": ["Traceback"]},
+  {"args": ["count", "3"], "stdout_contains": ["1 2 3"]},
+  {"args": ["count", "-1"], "exit": 3, "stderr_contains": ["must not be negative"]},
+  {"args": ["greet"], "exit": 2, "stderr_contains": ["required"]}
+]

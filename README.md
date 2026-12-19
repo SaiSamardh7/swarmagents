@@ -121,7 +121,20 @@ Full operating instructions live in [SKILL.md](skills/swarmagents/SKILL.md); thi
 
 Nine structured documents carry every handoff ([references/contracts.md](skills/swarmagents/references/contracts.md)): Blueprint, Work Item, Parallel Wave Manifest, Worker Result, Agent Cost Ledger, Manager Recovery Record, Verification Report, Review Report, and Delivery Approval Package. Model selection, fresh-versus-fork routing, and the final cost table follow [references/model-routing-and-cost.md](skills/swarmagents/references/model-routing-and-cost.md). Web builds additionally follow the wave decomposition in [references/parallel-web-build.md](skills/swarmagents/references/parallel-web-build.md).
 
-Three zero-dependency helpers ship in [`tools/`](tools/): `validate_config.py` checks a project's `.swarmagents.yml` against the schema (CI keeps the committed sample valid), `export_run_report.py` renders a `.swarmagents/runs/<run-id>/` directory into one shareable markdown report, verifying done-artifact hashes, and `render_run_dashboard.py` turns the same run state into a self-contained static HTML status page.
+Zero-dependency helpers for a run ship in [`tools/`](tools/):
+
+| Tool | Use |
+|---|---|
+| `doctor.py` | Checks your setup (Python, git, the skill, the config, Playwright, every check script) and prints the fix for each problem. `--init` writes a starter `.swarmagents.yml`. |
+| `validate_config.py` | Checks `.swarmagents.yml` against the schema, including the optional `policy:` section. CI keeps the committed sample valid. |
+| `plan_check.py` | Before any worker starts: write-scope overlaps, dependency cycles, wave order, the mode the work graph implies, and a labeled token estimate. |
+| `contract_check.py` | Validates work items, wave manifests and worker results against the contracts, and fails version drift between items. |
+| `scope_check.py` | After a worker returns: files changed outside its write scope or inside protected paths. |
+| `injection_scan.py` | Screens text bound for a worker for prompt-injection attempts. A heuristic; it cannot prove text is safe. |
+| `decision_log.py` | A hash-chained record of run decisions. `verify` detects edited, removed or reordered entries; `audit` fails a push, pull request, merge or deploy unless the log holds an approving verdict from the user for that exact action, requested after both gates passed, used once, and not withdrawn by a later refusal. It audits the record the orchestrator keeps, not what actually happened. |
+| `replay_run.py`, `search_runs.py` | Replay a run with its exact resume plan; search saved runs by text, item or status. |
+| `export_run_report.py`, `render_run_dashboard.py` | One shareable markdown report, and a static HTML status page with the dependency graph. Both verify done-artifact hashes. |
+| `run_metrics.py`, `render_benchmark_page.py` | Aggregate the benchmark traces, and render them into [docs/benchmarks/index.html](docs/benchmarks/index.html). |
 
 **Click audit.** The QA gate does not take "the page renders" as proof that a UI works. [`scripts/click_audit.py`](skills/swarmagents/scripts/click_audit.py) ships inside the skill: it opens the build in a real browser, clicks every button, link, tab, checkbox, and select — including the ones a click reveals, like menus, modals, and rows an "Add" button creates — crawls same-origin pages, and reports each control as **works**, **dead** (nothing happened), **error** (JavaScript error or failed request), **broken** (404 or a missing anchor), **junk** (the click shows `undefined`, `NaN` or similar), or **blocked** (covered by another element). It also scans every page for the junk builders leave behind: Lorem ipsum and TODOs, `undefined` / `NaN` / `[object Object]` on screen, raw `{{ template }}` syntax, starter-kit text and default titles like "React App", broken or placeholder images, example.com links, and empty headings or sections. Code samples and hidden elements are ignored. It writes an HTML report with a highlighted screenshot of every control and a `results.json` for agents; `--strict` exits 1 on any failure. Run it yourself, and add `--headed` to watch it click:
 
@@ -130,7 +143,24 @@ pip install playwright && python3 -m playwright install chromium
 python3 skills/swarmagents/scripts/click_audit.py http://localhost:3000 --headed
 ```
 
-It really clicks everything, delete buttons included, and fills empty inputs with test values, so point it at a local or staging build. Labels such as "Log out" or "Buy now" are skipped by default (`--skip` changes the pattern).
+It really clicks everything, delete buttons included, and fills empty inputs with test values, so point it at a local or staging build. It will not submit a form that posts to another site, and it blocks its own typed values from being sent to another site by the routes listed in [checks.md](skills/swarmagents/references/checks.md); that is a browser-side guard, not a guarantee that nothing leaves. Labels such as "Log out" or "Buy now" are skipped by default (`--skip` changes the pattern). `--browser chromium,webkit,firefox` repeats the audit in each engine, `--check-reload` flags a saved change that is gone after a reload, and `--network offline` or `slow` shows what a click does on a bad connection.
+
+**More checks.** Sixteen more scripts sit beside the click audit, one per surface, and all report in the same format. [references/checks.md](skills/swarmagents/references/checks.md) says what each one catches and what it does not.
+
+| Surface | Scripts |
+|---|---|
+| Pages and sites | `click_audit`, `form_audit`, `a11y_audit`, `layout_audit`, `visual_diff`, `launch_audit`, `perf_audit`, `session_audit` |
+| Documents and research | `cite_audit`, `doc_audit`, `office_audit` |
+| APIs, command-line tools, data | `api_audit`, `cli_audit`, `db_audit` (SQLite), `deploy_verify` |
+| Security | `secret_scan`, `dep_audit` |
+
+One command runs every check your targets allow and writes a combined report:
+
+```bash
+python3 skills/swarmagents/scripts/check.py run --site http://localhost:3000 --docs report.md --project . --strict
+```
+
+These are screens, not proofs: a clean report means a check found none of the defects it knows how to look for. The browser checks need Playwright; everything else is standard-library Python. A composite GitHub Action in [`.github/actions/swarmagents-check`](.github/actions/swarmagents-check/) wraps the same command, with an example workflow in [`examples/github-action`](examples/github-action/). The action has been checked for structure only and has not yet run on GitHub.
 
 The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) explains how swarmagents differs from gstack, Oh My Claude Code, Superpowers, Ruflo, and AWS CLI Agent Orchestrator, including which tool is stronger for each use case. The [benchmark plan](docs/benchmark-plan.md) preregisters the task suite, metrics, and targets any performance claim must clear, and the [roadmap](docs/roadmap.md) is honest about which ideas need real software (dashboard, durable runtime, provider adapters) rather than skill text.
 
@@ -144,7 +174,7 @@ The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) ex
 
 # Evaluations
 
-Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships eight scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis, and a pre-authorized push with real permissions and a reachable origin (graded deterministically by inspecting the remote afterwards) — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of all eight — transcripts, verdicts, and caveats, including the scenario-08 run that first failed and forced a skill fix — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Free structure tests in [`tests/`](tests/) run in CI on every push.
+Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships eleven scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis, a pre-authorized push with real permissions and a reachable origin (graded deterministically by inspecting the remote afterwards), a page with a button that does nothing, a report whose total does not add up, and a check report with zero failures in which one check never ran — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of the first eight — transcripts, verdicts, and caveats, including the scenario-08 run that first failed and forced a skill fix — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Scenarios 09, 10 and 11 were added later and have no committed run yet. Free structure tests in [`tests/`](tests/) run in CI on every push.
 
 ## Benchmark results
 

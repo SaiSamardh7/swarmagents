@@ -39,3 +39,14 @@ cost_reporting:
   checkpoints_percent: [50, 80, 100]
   on_budget_exhausted: ask      # ask|hard-stop
   rates: {}                     # keyed by actual runtime model id; never guessed
+
+# Optional. Policy is configuration that tools read, not a policy language:
+# tools/scope_check.py reads forbidden_paths; the testing gate reads
+# required_checks. Leave the section out and nothing extra is enforced.
+policy:
+  forbidden_paths: []           # globs workers may never write, e.g. ["infra/**", ".github/workflows/**"]
+  required_checks: []           # check script names that must run before the testing gate
+                                # passes, e.g. [click_audit, secret_scan]
+  require_named_approval: true  # not disableable: the approval gate is an invariant in
+                                # SKILL.md, so the validator rejects false
+  max_files_per_item: null      # e.g. 12. Recorded and validated, but not yet enforced by any tool

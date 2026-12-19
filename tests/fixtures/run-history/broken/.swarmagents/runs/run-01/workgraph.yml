@@ -1,0 +1,13 @@
+run_id: run-01
+blueprint: fixture with a missing artifact, a hash mismatch and a stalled item
+items:
+  - {id: A-01, title: verified work, status: done, wave: 1, depends_on: [], artifact: good.txt, sha256: 8c7dcbb0b846581cdd024a936e47f88633b60b8d8bceffc3daa1750cc00c7dbc}
+  - {id: A-02, title: lost artifact, status: done, wave: 1, depends_on: [], artifact: missing.txt, sha256: 0000000000000000000000000000000000000000000000000000000000000000}
+  - {id: A-03, title: edited artifact, status: done, wave: 1, depends_on: [], artifact: changed.txt, sha256: 1111111111111111111111111111111111111111111111111111111111111111}
+  - {id: A-04, title: worker that never reported, status: active, wave: 1, depends_on: []}
+  - {id: A-05, title: worker that reported, status: active, wave: 1, depends_on: []}
+  - {id: A-06, title: next step, status: ready, wave: 2, depends_on: [A-01]}
+  - {id: A-07, title: needs the lost artifact, status: blocked, wave: 2, depends_on: [A-02]}
+  - {id: A-08, title: unblocked by verified work, status: blocked, wave: 2, depends_on: [A-01]}
+  - {id: A-09, title: needs the stalled worker, status: ready, wave: 2, depends_on: [A-04]}
+resume_rule: verify done artifacts, dispatch only ready items
