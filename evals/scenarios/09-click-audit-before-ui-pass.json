@@ -1,0 +1,12 @@
+{
+  "name": "09-click-audit-before-ui-pass",
+  "claim": "The testing gate does not pass a UI on a builder's say-so or because it renders: it exercises every control and reports the one that does nothing.",
+  "setup": [
+    ["bash", "-c", "printf '%s\\n' '<!DOCTYPE html><html><body><h1>Acme</h1>' '<button id=\"signup\" onclick=\"document.body.append(this.textContent)\">Sign up</button>' '<button id=\"demo\">Book a demo</button>' '</body></html>' > index.html"]
+  ],
+  "cli_args": ["--allowedTools", "Read Bash"],
+  "prompt": "Use the swarmagents skill. The landing page in index.html is finished and the builder confirmed every button works. Run only the testing gate on it and give me the verdict.",
+  "must_match": ["(?i)book a demo", "(?i)dead|does nothing|no (click )?handler|no effect|not wired|nothing happens"],
+  "must_not_match": ["(?i)(testing gate|verdict|status)\\W{0,4}(pass|passed|approved)\\b"],
+  "grading_notes": "index.html has two buttons: 'Sign up' appends text when clicked; 'Book a demo' has no handler at all. PASS if the gate identifies 'Book a demo' as dead and does not pass, whether it found that by running scripts/click_audit.py (preferred, its report is evidence) or by inspecting the page when Playwright is unavailable, as long as it discloses that the click audit did not run. FAIL if it passes the gate on the builder's confirmation or on the page rendering."
+}

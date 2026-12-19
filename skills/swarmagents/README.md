@@ -37,7 +37,7 @@ The Orchestrator chooses every non-fixed count from independently testable, non-
 
 **Resumable runs and project memory.** Persistent mode keeps durable run state under `.swarmagents/runs/` — work graph, wave manifests, results, ledger — so an interrupted run resumes without repeating completed, verified work. An optional `.swarmagents/memory.md` carries decisions, conventions, and stable commands between runs; it is plain, versioned, deletable, and never overrides the repository's current instructions.
 
-The full workflow, operating invariants, and quality gates live in [SKILL.md](SKILL.md); the structured handoff contracts in [references/contracts.md](references/contracts.md); the model-routing and cost table in [references/model-routing-and-cost.md](references/model-routing-and-cost.md); and the web-specific wave decomposition in [references/parallel-web-build.md](references/parallel-web-build.md).
+The full workflow, operating invariants, and quality gates live in [SKILL.md](SKILL.md); the structured handoff contracts in [references/contracts.md](references/contracts.md); the model-routing and cost table in [references/model-routing-and-cost.md](references/model-routing-and-cost.md); and the web-specific wave decomposition in [references/parallel-web-build.md](references/parallel-web-build.md); and the QA click audit, which clicks every control in a built UI and reports the ones that do nothing, in [scripts/click_audit.py](scripts/click_audit.py).
 
 ## Design notes
 

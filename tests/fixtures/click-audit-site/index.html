@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Fixture for tests/test_click_audit.py: every control's expected verdict is in data-expect. -->
+<html lang="en"><head><meta charset="utf-8"><title>Click audit fixture</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 2rem; }
+  button, a { display: inline-block; margin: .3rem; }
+  .card { cursor: pointer; border: 1px solid #ccc; padding: .5rem; width: 10rem; }
+  #cover-wrap { position: relative; display: inline-block; }
+  #cover { position: absolute; inset: 0; background: rgba(0,0,0,.05); }
+  #modal { display: none; border: 2px solid #333; padding: 1rem; margin-top: 1rem; }
+  #modal.open { display: block; }
+  #section-two { margin-top: 1rem; }
+</style></head><body>
+<h1>Fixture</h1>
+<input id="task" placeholder="New task">
+<button id="add" data-expect="works">Add task</button>
+<ul id="list"></ul>
+<button id="dead" data-expect="dead">Save changes</button>
+<button id="throws" data-expect="error">Export</button>
+<button id="api-fail" data-expect="error">Sync</button>
+<a id="hash-dead" href="#" data-expect="dead">Learn more</a>
+<a id="anchor-ok" href="#section-two" data-expect="works">Go to section two</a>
+<a id="anchor-bad" href="#nowhere" data-expect="broken">Pricing</a>
+<a id="page-ok" href="about.html" data-expect="works">About</a>
+<a id="page-404" href="missing.html" data-expect="broken">Careers</a>
+<label><input id="agree" type="checkbox" data-expect="works"> I agree</label>
+<div class="card" id="card" data-expect="works">Clickable card</div>
+<span id="cover-wrap"><button id="covered" data-expect="blocked">Hidden behind overlay</button><span id="cover"></span></span>
+<button id="logout" data-expect="skipped">Log out</button>
+<button id="open-modal" data-expect="works">Open settings</button>
+<div id="modal">
+  <button id="modal-close" data-expect="works">Close</button>
+  <button id="modal-apply" data-expect="dead">Apply</button>
+</div>
+<h2 id="section-two">Section two</h2>
+<script>
+  document.getElementById('add').addEventListener('click', () => {
+    const v = document.getElementById('task').value;
+    if (!v) return;
+    const li = document.createElement('li');
+    li.textContent = v;
+    document.getElementById('list').append(li);
+  });
+  document.getElementById('throws').addEventListener('click', () => { undefinedFunction(); });
+  document.getElementById('api-fail').addEventListener('click', () => { fetch('/api/sync-does-not-exist'); });
+  document.getElementById('card').addEventListener('click', e => e.currentTarget.classList.toggle('picked'));
+  document.getElementById('open-modal').addEventListener('click', () => document.getElementById('modal').classList.add('open'));
+  document.getElementById('modal-close').addEventListener('click', () => document.getElementById('modal').classList.remove('open'));
+</script>
+</body></html>

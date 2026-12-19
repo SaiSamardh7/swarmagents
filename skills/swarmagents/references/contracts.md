@@ -208,6 +208,10 @@ checks:
     command: string
     result: pass|fail|warning
     evidence: artifact path or concise output
+click_audit:            # required when the product has a clickable UI
+  ran: true|false       # false needs a reason in exceptions
+  report: path to click-audit/index.html
+  counts: {works: n, dead: n, error: n, broken: n, blocked: n, skipped: n}
 defects:
   - severity: critical|high|medium|low
     reproduction: string

@@ -123,6 +123,15 @@ Nine structured documents carry every handoff ([references/contracts.md](skills/
 
 Three zero-dependency helpers ship in [`tools/`](tools/): `validate_config.py` checks a project's `.swarmagents.yml` against the schema (CI keeps the committed sample valid), `export_run_report.py` renders a `.swarmagents/runs/<run-id>/` directory into one shareable markdown report, verifying done-artifact hashes, and `render_run_dashboard.py` turns the same run state into a self-contained static HTML status page.
 
+**Click audit.** The QA gate does not take "the page renders" as proof that a UI works. [`scripts/click_audit.py`](skills/swarmagents/scripts/click_audit.py) ships inside the skill: it opens the build in a real browser, clicks every button, link, tab, checkbox, and select — including the ones a click reveals, like menus, modals, and rows an "Add" button creates — crawls same-origin pages, and reports each control as **works**, **dead** (nothing happened), **error** (JavaScript error or failed request), **broken** (404 or a missing anchor), or **blocked** (covered by another element). It writes an HTML report with a highlighted screenshot of every control and a `results.json` for agents; `--strict` exits 1 on any failure. Run it yourself, and add `--headed` to watch it click:
+
+```bash
+pip install playwright && python3 -m playwright install chromium
+python3 skills/swarmagents/scripts/click_audit.py http://localhost:3000 --headed
+```
+
+It really clicks everything, delete buttons included, and fills empty inputs with test values, so point it at a local or staging build. Labels such as "Log out" or "Buy now" are skipped by default (`--skip` changes the pattern).
+
 The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) explains how swarmagents differs from gstack, Oh My Claude Code, Superpowers, Ruflo, and AWS CLI Agent Orchestrator, including which tool is stronger for each use case. The [benchmark plan](docs/benchmark-plan.md) preregisters the task suite, metrics, and targets any performance claim must clear, and the [roadmap](docs/roadmap.md) is honest about which ideas need real software (dashboard, durable runtime, provider adapters) rather than skill text.
 
 ## Gates
