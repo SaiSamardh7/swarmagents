@@ -13,6 +13,10 @@ python3 scripts/check.py run --site http://localhost:3000 --docs report.md --pro
 
 `check.py run` starts every check the given targets make possible, writes each check's report under `<out>/<check>/`, and writes one combined `results.json` and `index.html`. Checks that need arguments nobody supplied are listed as not configured, never silently left out. A JSON `--config` file supplies those arguments. `policy.required_checks` in `.swarmagents.yml` names checks that must run before the gate can pass.
 
+## The whole project in a sandbox
+
+`sandbox.py` copies the project to a throwaway directory, installs, builds, tests and starts it there, then runs journeys, a burst of requests, a restart, and `check.py` against the running copy. It needs `--scale`, which the user chooses each time. [sandbox-testing.md](sandbox-testing.md) covers the question to ask, how QA agents split the work, and the limits of the isolation. It is not in `check.py list`, because it runs `check.py` itself.
+
 ## What every check shares
 
 - **Results.** `results.json` in the `swarmagents-check/1` shape: `tool`, `target`, `seconds`, a `summary` of `pass`, `warn`, `fail` and `skip` counts, and `findings`, each with a `check` id, a `status`, a plain-language `message`, a `location`, and optional `evidence` and screenshot. An `index.html` report sits beside it.

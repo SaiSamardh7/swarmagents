@@ -1,0 +1,8 @@
+# Worker result: REP-03A (repair round 3, user-approved)
+
+- R27 fixed: `decision_log.py audit` takes only the user's latest decision for an action and target; an approval followed by a refusal is `unapproved-action` ("withdrawn"). Orchestrator reproduced with a scratch log: approve, then " Denied ", then push -> `unapproved-action ... approval was withdrawn`, exit 1; approve, deny, approve, push -> exit 0.
+- R28 fixed: the approval request must come after both gates last passed. Orchestrator reproduced: request before the gates -> `unapproved-action ... predates the gates`, exit 1; the correct order -> exit 0. (The orchestrator's first attempt at this reproduction was invalid, a broken shell helper, and was redone.)
+- R31 fixed: `scope_check.py` reports a git-ignored file matching a protected pattern as `forbidden-path-ignored-file` (warn), and not at all when it is older than the base commit. One round-2 test that asserted the old fail was replaced, as the brief required.
+- R29 fixed: `check.py` deletes only `results.json` and `index.html` in a check's report directory. Stale screenshots can remain; they do not affect a verdict.
+- Tests for orderings the old code already handled were not seen failing (they are guards, not regressions); the four regression tests were.
+- Orchestrator finding while reproducing: `audit` read a gate's kind from `target` only when a target was present, so a review gate logged against a work item id (`RV-01`, as this run's own log does) was not recognised and a correct sequence failed. Fail-safe direction (a false fail, never a false pass). Fixed by the orchestrator in `_gate_kind` with a test seen failing first.

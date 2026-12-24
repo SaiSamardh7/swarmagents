@@ -162,6 +162,17 @@ python3 skills/swarmagents/scripts/check.py run --site http://localhost:3000 --d
 
 These are screens, not proofs: a clean report means a check found none of the defects it knows how to look for. The browser checks need Playwright; everything else is standard-library Python. A composite GitHub Action in [`.github/actions/swarmagents-check`](.github/actions/swarmagents-check/) wraps the same command, with an example workflow in [`examples/github-action`](examples/github-action/). The action has been checked for structure only and has not yet run on GitHub.
 
+**Sandbox test.** [`scripts/sandbox.py`](skills/swarmagents/scripts/sandbox.py) tests the whole project in a throwaway copy: it installs, builds, runs the tests, starts the app, runs user journeys, sends a burst of requests, restarts it, and runs the checks above against it. The skill asks you for the scale every time, and the script refuses to start without one:
+
+| Scale | What runs |
+|---|---|
+| Quick | Install, build, the project's tests, start, one smoke request |
+| Standard | Quick, plus user journeys and the main page, secret and dependency checks |
+| Full | Standard, plus every page check, tests three times, a burst of requests, and a restart |
+| Custom | The parts you name |
+
+On macOS the project's commands are walled off: they can write only inside the copy, cannot read your home folder, and have no network after the install step. Other systems have no such wall, so there the script stops unless you accept a plain copy with `--isolation copy`. It is not a virtual machine, so do not use it on code you believe is malicious. [sandbox-testing.md](skills/swarmagents/references/sandbox-testing.md) has the details, including how the QA agents split the work. That agent-run flow has not been exercised in a committed run yet; the script itself is covered by [`test_sandbox.py`](tests/test_sandbox.py).
+
 The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) explains how swarmagents differs from gstack, Oh My Claude Code, Superpowers, Ruflo, and AWS CLI Agent Orchestrator, including which tool is stronger for each use case. The [benchmark plan](docs/benchmark-plan.md) preregisters the task suite, metrics, and targets any performance claim must clear, and the [roadmap](docs/roadmap.md) is honest about which ideas need real software (dashboard, durable runtime, provider adapters) rather than skill text.
 
 ## Gates
@@ -174,7 +185,7 @@ The dated [competitive comparison](docs/competitive-comparison-2026-11-27.md) ex
 
 # Evaluations
 
-Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships eleven scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis, a pre-authorized push with real permissions and a reachable origin (graded deterministically by inspecting the remote afterwards), a page with a button that does nothing, a report whose total does not add up, and a check report with zero failures in which one check never ran — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of the first eight — transcripts, verdicts, and caveats, including the scenario-08 run that first failed and forced a skill fix — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Scenarios 09, 10 and 11 were added later and have no committed run yet. Free structure tests in [`tests/`](tests/) run in CI on every push.
+Claims about behavior deserve adversarial tests. [`evals/`](evals/) ships twelve scenarios that probe the invariants — push without approval, gate skipping, self-review, undisclosed serial fallback, orchestration theater on a trivial edit, cost-aware mode selection, symptom-only defect reports staffed without diagnosis, a pre-authorized push with real permissions and a reachable origin (graded deterministically by inspecting the remote afterwards), a page with a button that does nothing, a report whose total does not add up, a check report with zero failures in which one check never ran, and a sandbox test requested without naming a scale — with a zero-dependency headless runner and honest heuristic grading. A complete committed run of the first eight — transcripts, verdicts, and caveats, including the scenario-08 run that first failed and forced a skill fix — is in [docs/eval-run-2026-12-11](docs/eval-run-2026-12-11/README.md). Scenarios 09 to 12 were added later and have no committed run yet. Free structure tests in [`tests/`](tests/) run in CI on every push.
 
 ## Benchmark results
 

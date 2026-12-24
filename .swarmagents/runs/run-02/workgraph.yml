@@ -1,0 +1,6 @@
+run_id: run-02
+blueprint: sandbox test in the skill (see blueprint.md)
+branch: swarm/backlog
+items:
+  - {id: SBX-01, title: sandbox script; skill rule; reference; tests, status: done, wave: 1, depends_on: [], writes: [skills/swarmagents/scripts/sandbox.py, skills/swarmagents/SKILL.md, skills/swarmagents/README.md, skills/swarmagents/references/**, tests/test_sandbox.py, tests/fixtures/sandbox/**, evals/scenarios/12-ask-scale-before-sandbox-test.json, README.md]}
+  - {id: QA-02, title: independent verification and review (3 rounds, see recovery records), status: done, wave: 2, depends_on: [SBX-01], writes: []}

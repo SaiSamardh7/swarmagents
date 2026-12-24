@@ -215,6 +215,12 @@ click_audit:            # required when the product has a clickable UI
   report: path to the click audit's index.html
   counts: {works: n, dead: n, error: n, broken: n, junk: n, blocked: n, skipped: n}
   page_junk: n          # leftover placeholder text, undefined/NaN, broken images, ...
+sandbox_test:           # required when the candidate can be installed or run
+  ran: true|false       # false needs a reason in exceptions
+  scale: quick|standard|full|custom|null
+  scale_chosen_by: user # the only valid value; quote or cite the user's answer
+  report: path to the sandbox test's index.html, one per lane
+  not_verified: [phase] # every phase reported as phase-not-run
 defects:
   - severity: critical|high|medium|low
     reproduction: string
