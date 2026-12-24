@@ -1,0 +1,18 @@
+task_id: FE-04
+title: hero
+role: frontend
+objective: build the hero
+non_goals: []
+depends_on: []
+parent_task: null
+wave: 1
+retry_limit: 1
+inputs: []
+ownership: {read_scope: [], write_scope: [web/hero.html], interfaces: []}
+shared_contracts: []
+acceptance_criteria: [AC-004]
+expected_artifacts: [web/hero.html]
+verification: [open the page]
+status: ready
+mood: cheerful
+rationale: its own file

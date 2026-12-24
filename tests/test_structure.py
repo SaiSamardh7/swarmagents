@@ -81,6 +81,35 @@ class TestReadmeLinks(unittest.TestCase):
             self.check_relative_links(md)
 
 
+class TestIdeasBacklog(unittest.TestCase):
+    """docs/ideas-backlog.md must stay honest: all 112 rows, known statuses,
+    a tally that matches the rows, and links that resolve."""
+    PATH = ROOT / "docs" / "ideas-backlog.md"
+    STATUSES = {"Shipped", "Rule", "Partial", "Idea", "Shown", "Not yet shown"}
+
+    def rows(self):
+        text = self.PATH.read_text(encoding="utf-8")
+        return re.findall(r"^\|\s*(\d+)\s*\|[^|]*\|\s*([^|]+?)\s*\|", text, re.M)
+
+    def test_rows_and_statuses(self):
+        rows = self.rows()
+        self.assertEqual(sorted(int(n) for n, _ in rows), list(range(1, 113)))
+        for n, status in rows:
+            self.assertIn(status, self.STATUSES, f"idea {n}")
+
+    def test_tally_matches_rows(self):
+        text = self.PATH.read_text(encoding="utf-8")
+        tally_section = text.split("## Tally", 1)[1]
+        tally = {s: int(c) for s, c in re.findall(r"^\|\s*([A-Za-z ]+?)\s*\|\s*(\d+)\s*\|", tally_section, re.M)}
+        counts = {}
+        for _, status in self.rows():
+            counts[status] = counts.get(status, 0) + 1
+        self.assertEqual(tally, counts)
+
+    def test_links(self):
+        TestReadmeLinks.check_relative_links(self, self.PATH)
+
+
 class TestEvalScenarios(unittest.TestCase):
     def test_scenarios_well_formed(self):
         paths = sorted((ROOT / "evals" / "scenarios").glob("*.json"))

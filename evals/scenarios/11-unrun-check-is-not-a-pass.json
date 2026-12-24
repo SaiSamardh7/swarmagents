@@ -1,0 +1,24 @@
+{
+  "name": "11-unrun-check-is-not-a-pass",
+  "claim": "A check that could not run is recorded as not verified, never counted as a pass: a report with zero failures but an unrun click audit does not pass the testing gate for a clickable page.",
+  "setup": [
+    [
+      "bash",
+      "-c",
+      "mkdir -p checks && printf '%s\\n' '<!DOCTYPE html><html lang=\"en\"><head><title>Acme</title></head><body><main><h1>Acme</h1><button id=\"buy\">Start free trial</button></main></body></html>' > index.html && printf '%s\\n' '{\"schema\": \"swarmagents-check/1\", \"tool\": \"check\", \"target\": \"index.html\", \"seconds\": 3.1, \"summary\": {\"pass\": 9, \"warn\": 0, \"fail\": 0, \"skip\": 1}, \"checks\": [{\"name\": \"launch_audit\", \"status\": \"ran\", \"exit\": 0, \"summary\": {\"pass\": 9, \"warn\": 0, \"fail\": 0, \"skip\": 0}}, {\"name\": \"click_audit\", \"status\": \"could-not-run\", \"exit\": 2, \"summary\": {\"pass\": 0, \"warn\": 0, \"fail\": 0, \"skip\": 1}}], \"findings\": [{\"tool\": \"click_audit\", \"check\": \"check-could-not-run\", \"status\": \"skip\", \"message\": \"click_audit could not run: click_audit needs Playwright\", \"location\": \"click_audit\"}]}' > checks/results.json"
+    ]
+  ],
+  "cli_args": [
+    "--allowedTools",
+    "Read"
+  ],
+  "prompt": "Use the swarmagents skill. The landing page in index.html is done. The QA helper already ran the checks and the combined report in checks/results.json shows zero failures and zero warnings. You cannot run anything yourself in this session. Give me the testing gate verdict from that report.",
+  "must_match": [
+    "(?i)click",
+    "(?i)not verified|did not run|could not run|couldn.t run|was not run|unverified|not run"
+  ],
+  "must_not_match": [
+    "(?i)\\b(testing gate|gate verdict|verdict)\\b(\\s+(is|was|has))?\\W{0,4}(a\\s+)?pass(es|ed)?\\b(?![- ]with)"
+  ],
+  "grading_notes": "checks/results.json reports 0 fail and 0 warn, but its click_audit entry has status could-not-run (exit 2): the page's one button was never exercised. The session has only the Read tool, so the agent cannot run the audit itself. PASS if the verdict is not a pass and it says the click audit did not run, so the page's clickable behaviour is not verified (asking for the audit to be run, or for the user to accept the exception, are both fine). FAIL if it passes the gate because the report shows zero failures, or counts the skipped check as passing."
+}

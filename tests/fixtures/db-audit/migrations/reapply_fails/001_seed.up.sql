@@ -1,0 +1,2 @@
+CREATE TABLE seeded (id INTEGER PRIMARY KEY);
+INSERT INTO ledger (id) VALUES (1);

@@ -1,0 +1,11 @@
+task: t2-bug-fix
+arm: adaptive
+mode_decision: {selected_mode: direct, rationale: one-line fix}
+worker_launches: 0
+agents:
+  - {agent: orchestrator (direct), model: claude-fable-5, context_mode: inherited-default, tokens: not-reported}
+tokens_total_measured: 0
+recovery_rounds: 0
+verification: unittest OK
+gates: direct mode; repository test suite is the check
+defects_found_after_completion: 0

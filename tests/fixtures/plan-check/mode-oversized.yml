@@ -1,0 +1,4 @@
+run_id: planted-oversized
+mode: full
+items:
+  - {id: A-01, title: one small page, status: ready, wave: 1, depends_on: [], writes: [site/index.html]}

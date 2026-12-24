@@ -1,0 +1,8 @@
+models:
+  orchestrator: x
+policy:
+  forbidden_paths:
+    - "secrets/**"   # never touched by workers
+    - vendor/**
+execution:
+  mode: persistent

@@ -16,6 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Playwright for the browser checks
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
       - name: Structure tests
         run: python3 -m unittest discover -s tests -v
       - name: Taskboard demo tests

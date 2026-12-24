@@ -1,0 +1,18 @@
+contract: work item
+task_id: FE-02
+title: footer
+role: wizard
+objective: build the footer
+non_goals: []
+depends_on: []
+parent_task: null
+wave: 1
+retry_limit: 1
+inputs: []
+ownership: {read_scope: [], write_scope: [web/footer.html], interfaces: []}
+shared_contracts: []
+acceptance_criteria: [AC-002]
+expected_artifacts: [web/footer.html]
+verification: [open the page]
+status: half-done
+rationale: separate file

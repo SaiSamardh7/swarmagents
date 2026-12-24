@@ -1,0 +1,11 @@
+task: t1-landing-page
+arm: adaptive
+worker_launches: 1
+agents:
+  - {agent: builder, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 600}
+  - {agent: verifier, model: claude-sonnet-5-5, context_mode: fresh, tokens_total: 400}
+tokens_total_measured: 1000  # builder and verifier
+recovery_rounds: 0
+verification: "all checks pass # a hash inside quotes is not a comment"
+gates: {verify: pass, review: approve}
+defects_found_after_completion: []

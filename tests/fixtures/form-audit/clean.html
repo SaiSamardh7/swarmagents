@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Form audit: well-behaved forms</title>
+<style>body{font:15px system-ui;margin:1rem}form{margin:0 0 1.5rem;border:1px solid #ccc;padding:.5rem}.wrap{overflow-wrap:anywhere}</style></head>
+<body>
+<h1>Well-behaved forms</h1>
+
+<form id="c-native"><label>Email <input type="email" name="email" required></label>
+  <label>Name <input name="name" required pattern=".*\S.*"></label>
+  <label>Seats <input type="number" name="qty" min="1" max="10" required></label>
+  <button>Book</button><div id="o-native" class="wrap" role="status"></div></form>
+<script>
+document.getElementById('c-native').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-native').textContent = 'Thanks, booked';
+});
+</script>
+
+<form id="c-js" novalidate>
+  <label for="cj-name">Name</label>
+  <input id="cj-name" name="name" aria-required="true" aria-describedby="cj-name-err">
+  <div id="cj-name-err"></div>
+  <label for="cj-email">Email</label>
+  <input id="cj-email" type="email" name="email" aria-required="true" aria-describedby="cj-email-err">
+  <div id="cj-email-err"></div>
+  <button>Send</button><div id="cj-out" role="status"></div></form>
+<script>
+document.getElementById('c-js').addEventListener('submit', e => {
+  e.preventDefault();
+  const check = (id, ok, msg) => {
+    const el = document.getElementById(id);
+    el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+    document.getElementById(id + '-err').textContent = ok ? '' : msg;
+    return ok;
+  };
+  const a = check('cj-name', document.getElementById('cj-name').value.trim() !== '', 'Please enter your name.');
+  const b = check('cj-email', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(document.getElementById('cj-email').value), 'That email address is not valid.');
+  document.getElementById('cj-out').textContent = a && b ? 'Thanks, we got it' : '';
+});
+</script>
+
+<form id="c-echo"><label>Say something <input name="say"></label> <button>Echo</button><div id="o-echo" class="wrap" role="status"></div></form>
+<script>
+document.getElementById('c-echo').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('o-echo').textContent = 'You said: ' + e.target.elements.say.value;
+});
+</script>
+
+<form id="c-search" role="search"><label>Search <input type="search" name="q"></label> <button>Go</button><div id="o-search" class="wrap" role="status"></div></form>
+<script>
+document.getElementById('c-search').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = e.target.elements.q.value;
+  document.getElementById('o-search').textContent = q ? 'Results for "' + q + '"' : 'Showing all results';
+});
+</script>
+</body></html>

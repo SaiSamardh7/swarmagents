@@ -1,0 +1,3 @@
+run_id: planted-unknown-dep
+items:
+  - {id: A-01, title: first, status: ready, wave: 2, depends_on: [Z-99], writes: [src/a.py]}

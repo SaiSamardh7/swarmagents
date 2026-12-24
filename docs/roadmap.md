@@ -10,6 +10,8 @@ swarmagents is a skill: markdown instructions an agent runtime executes. Everyth
 6. **Exportable run reports** — shipped: [`tools/export_run_report.py`](../tools/export_run_report.py) renders a `.swarmagents/runs/<run-id>/` directory — work graph, done-artifact hash verification, and every run artifact (manifests, results, recovery records, cost ledger) — into one shareable markdown report.
 7. **Benchmark campaign** — shipped: three campaigns of the full ten-task, two-arm suite with raw per-agent traces and a variance analysis ([n=3 results](benchmark-results-2026-12-11-n3.md)); [benchmark-plan.md](benchmark-plan.md) preregistered the protocol. The cross-tool arm has now also run ([results](benchmark-results-2026-12-11-crosstool.md)): four single-session arms at outcome parity, with swarmagents' governance ceremony costing +56% over a bare session on small tasks.
 
+The wider pool these items are picked from, 112 ideas with an honest status each, is the [ideas backlog](ideas-backlog.md).
+
 Standalone module use needs no roadmap: the references are independently readable, and the gates (QA, review, approval) can be adopted without the swarm — point a single agent at [contracts.md](../skills/swarmagents/references/contracts.md) and the gate sections of SKILL.md.
 
 Non-goals, in any phase: more agent personas before benchmarks, routing everything through the strongest model, preloading the repository into every worker, or claiming victory without reproducible evaluations.

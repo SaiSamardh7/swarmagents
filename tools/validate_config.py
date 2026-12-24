@@ -3,7 +3,7 @@
 
 Zero dependencies: parses the flat two-level mapping the skill writes (plus the
 nested `rates:` block, whose per-model entries are accepted without deep
-validation). Exit 0 when valid, 1 when invalid or missing.
+validation, and the optional `policy:` section with its two list keys). Exit 0 when valid, 1 when invalid or missing.
 
 Usage: python3 tools/validate_config.py [path-to-.swarmagents.yml]
 """
@@ -19,6 +19,10 @@ MODES = {"auto", "direct", "solo", "lean", "full", "persistent"}
 OPTIMIZE = {"cost", "speed", "quality", "balanced", "budget"}
 ON_EXHAUSTED = {"ask", "hard-stop"}
 BOOLS = {"true", "false"}
+SECTIONS = ("models", "execution", "cost_reporting", "policy")
+POLICY_KEYS = ("forbidden_paths", "required_checks", "require_named_approval", "max_files_per_item")
+POLICY_LISTS = ("forbidden_paths", "required_checks")
+CHECK_NAME = re.compile(r"[A-Za-z0-9_\-]+")
 
 
 def strip_comment(value):
@@ -32,6 +36,28 @@ def is_int(value, minimum=1):
 
 def is_number(value):
     return bool(re.fullmatch(r"\d+(\.\d+)?", value))
+
+
+def unquote(item):
+    item = item.strip()
+    return item[1:-1] if len(item) >= 2 and item[0] == item[-1] and item[0] in "\"'" else item
+
+
+def inline_list(value):
+    """['a', b] -> ['a', 'b'] (None when value is not a bracketed list)."""
+    m = re.fullmatch(r"\[(.*)\]", value)
+    if not m:
+        return None
+    return [unquote(p) for p in m.group(1).split(",") if p.strip()]
+
+
+def check_policy_list(key, items, errors, line_no):
+    for item in items:
+        if not item:
+            errors.append(f"line {line_no}: policy.{key}: empty list entry")
+        elif key == "required_checks" and not CHECK_NAME.fullmatch(item):
+            errors.append(f"line {line_no}: policy.{key}: '{item}' must be a check script name "
+                          "such as click_audit")
 
 
 def check_scalar(section, key, value, errors, line_no):
@@ -58,6 +84,22 @@ def check_scalar(section, key, value, errors, line_no):
                 err("must be auto or a positive integer")
         else:
             err("unknown key")
+    elif section == "policy":
+        if key == "require_named_approval":
+            if value != "true":
+                err("must be true: the named-approval gate is an invariant in SKILL.md "
+                    "and cannot be disabled")
+        elif key == "max_files_per_item":
+            if value != "null" and not is_int(value):
+                err("must be null or a positive integer")
+        elif key in POLICY_LISTS:
+            items = inline_list(value)
+            if items is None:
+                err("must be a list: [a, b], [], or '- item' lines below the key")
+            else:
+                check_policy_list(key, items, errors, line_no)
+        else:
+            err(f"unknown key (allowed: {', '.join(POLICY_KEYS)})")
     elif section == "cost_reporting":
         if key == "enabled":
             if value not in BOOLS:
@@ -88,17 +130,34 @@ def validate(path):
     errors = []
     section = None
     in_rates = False
+    block = None  # an open policy list written as '- item' lines: [key, line_no, items]
+
+    def close_block():
+        nonlocal block
+        if block:
+            key, start, items = block
+            if not items:
+                errors.append(f"line {start}: policy.{key}: must be a list: [a, b], [], "
+                              "or '- item' lines below the key")
+            check_policy_list(key, items, errors, start)
+        block = None
+
     for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
+        item = re.match(r"^\s+-\s+(.*)$", raw)
+        if item and block:
+            block[2].append(unquote(strip_comment(item.group(1))))
+            continue
+        close_block()
         top = re.match(r"^([A-Za-z_]+):\s*(.*)$", raw)
         indented = re.match(r"^(\s+)([A-Za-z0-9._\-/]+):\s*(.*)$", raw)
         if top:
             section, value = top.group(1), strip_comment(top.group(2))
             in_rates = False
-            if section not in ("models", "execution", "cost_reporting"):
+            if section not in SECTIONS:
                 errors.append(f"line {line_no}: unknown section '{section}' "
-                              "(allowed: models, execution, cost_reporting)")
+                              f"(allowed: {', '.join(SECTIONS)})")
                 section = None
             elif value:
                 errors.append(f"line {line_no}: '{section}' must be a mapping, not a scalar")
@@ -106,7 +165,10 @@ def validate(path):
             indent, key, value = indented.group(1), indented.group(2), strip_comment(indented.group(3))
             if len(indent) == 2:
                 in_rates = section == "cost_reporting" and key == "rates"
-                check_scalar(section, key, value, errors, line_no)
+                if section == "policy" and key in POLICY_LISTS and not value:
+                    block = [key, line_no, []]
+                else:
+                    check_scalar(section, key, value, errors, line_no)
             elif in_rates:
                 continue  # per-model rate entries: accepted, not deep-validated
             else:
@@ -114,10 +176,17 @@ def validate(path):
                               "(only cost_reporting.rates may nest)")
         else:
             errors.append(f"line {line_no}: unparseable line: {raw.strip()!r}")
+    close_block()
     return errors
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print("usage: validate_config.py [CONFIG]\n\n"
+              "Check a swarmagents config file against the schema.\n"
+              "CONFIG defaults to .swarmagents.yml in the current directory.\n"
+              "Exit 0 when valid, 1 when invalid or missing.")
+        return
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".swarmagents.yml")
     if not path.is_file():
         sys.exit(f"error: {path} not found — copy .swarmagents.example.yml to "

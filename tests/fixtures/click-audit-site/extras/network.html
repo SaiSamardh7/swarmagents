@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Fixture for the click audit's --network offline / slow.
+     offline: "Sync now" is silent (planted), "Refresh list" shows an error (look-alike).
+     slow:    "Load report" shows nothing until the reply arrives (planted warning),
+              "Save profile" shows "Saving..." at once (look-alike). -->
+<html lang="en"><head><meta charset="utf-8"><title>Network fixture</title></head><body>
+<h1>Network</h1>
+<button id="sync-now">Sync now</button>
+<button id="refresh">Refresh list</button>
+<button id="load-report">Load report</button>
+<button id="save-profile">Save profile</button>
+<p id="out">Ready.</p>
+<script>
+  const out = document.getElementById('out');
+  const get = () => fetch('data.json').then(r => r.json());
+  // Planted defect offline: the rejected promise is never handled and nothing is shown.
+  document.getElementById('sync-now').addEventListener('click', () => {
+    get().then(d => { out.textContent = 'Synced ' + d.n + ' items'; });
+  });
+  document.getElementById('refresh').addEventListener('click', () => {
+    get().then(d => { out.textContent = 'Listed ' + d.n + ' items'; })
+         .catch(() => { out.textContent = 'You are offline. Try again later.'; });
+  });
+  // Planted defect when slow: no feedback until the response lands.
+  document.getElementById('load-report').addEventListener('click', () => {
+    get().then(d => { out.textContent = 'Report has ' + d.n + ' rows'; })
+         .catch(() => { out.textContent = 'Could not load the report.'; });
+  });
+  document.getElementById('save-profile').addEventListener('click', e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Saving…';
+    get().then(() => { out.textContent = 'Profile saved'; })
+         .catch(() => { out.textContent = 'Could not save the profile.'; })
+         .finally(() => { b.disabled = false; b.textContent = 'Save profile'; });
+  });
+</script></body></html>

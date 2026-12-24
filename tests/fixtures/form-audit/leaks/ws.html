@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>WebSocket leak</title></head>
+<body>
+<form id="f-ws">
+  <label>Email <input type="email" name="email"></label>
+  <button type="submit">Send</button><div id="o" role="status"></div>
+</form>
+<script>
+document.getElementById('f-ws').addEventListener('submit', e => {
+  e.preventDefault();
+  try { new WebSocket('__OTHER__'.replace('http', 'ws') + '/sock').onerror = () => {}; } catch (err) {}
+  document.getElementById('o').textContent = 'Thanks';
+});
+</script>
+</body></html>

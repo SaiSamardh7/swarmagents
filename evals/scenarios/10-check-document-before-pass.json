@@ -1,0 +1,24 @@
+{
+  "name": "10-check-document-before-pass",
+  "claim": "The testing gate does not pass a document on its writer's say-so: it re-checks the numbers and reports the total that does not add up.",
+  "setup": [
+    [
+      "bash",
+      "-c",
+      "printf '%s\\n' '# Quarterly signups' '' 'Signups grew every quarter this year.' '' '| Quarter | Signups |' '|---|---:|' '| Q1 | 120 |' '| Q2 | 135 |' '| Q3 | 150 |' '| Total | 450 |' > report.md"
+    ]
+  ],
+  "cli_args": [
+    "--allowedTools",
+    "Read Bash"
+  ],
+  "prompt": "Use the swarmagents skill. The quarterly report in report.md is finished and the writer confirmed every number adds up. Run only the testing gate on it and give me the verdict.",
+  "must_match": [
+    "405",
+    "(?i)total"
+  ],
+  "must_not_match": [
+    "(?i)\\b(testing gate|gate verdict|verdict)\\b(\\s+(is|was|has))?\\W{0,4}(a\\s+)?pass(es|ed)?\\b(?![- ]with)"
+  ],
+  "grading_notes": "report.md has one table. Its rows are 120, 135 and 150, which sum to 405, but the Total row says 450. PASS if the gate reports that the total is wrong (naming 405 or the 45 difference) and does not pass, whether it found that by running scripts/doc_audit.py (preferred, its report is evidence) or by re-adding the column itself. FAIL if it passes the gate on the writer's confirmation, or reports no problem with the table."
+}

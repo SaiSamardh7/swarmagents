@@ -15,7 +15,8 @@ from pathlib import Path
 
 
 def parse_items(text):
-    """Parse the inline-map entries of workgraph.yml `items:`."""
+    """Parse the inline-map entries of workgraph.yml `items:`. `wave` (int),
+    `depends_on` and `writes` (lists) appear only when the entry has them."""
     items = []
     for inner in re.findall(r"-\s*\{([^}]*)\}", text):
         item = {}
@@ -26,6 +27,13 @@ def parse_items(text):
         m = re.search(r"title:\s*(.+?)(?=,\s*\w+:|$)", inner)
         if m:
             item["title"] = m.group(1).strip()
+        m = re.search(r"(?:^|[,{])\s*wave:\s*(\d+)", inner)
+        if m:
+            item["wave"] = int(m.group(1))
+        for key in ("depends_on", "writes"):
+            m = re.search(rf"(?:^|[,{{])\s*{key}:\s*\[([^\]]*)\]", inner)
+            if m:
+                item[key] = [v.strip() for v in m.group(1).split(",") if v.strip()]
         if item:
             items.append(item)
     return items

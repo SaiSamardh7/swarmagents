@@ -1,0 +1,4 @@
+run_id: planted-overlap
+items:
+  - {id: A-01, title: app shell, status: ready, wave: 1, depends_on: [], writes: [src/app.py, src/util/**]}
+  - {id: B-01, title: helpers, status: ready, wave: 1, depends_on: [], writes: [src/util/helpers.py]}

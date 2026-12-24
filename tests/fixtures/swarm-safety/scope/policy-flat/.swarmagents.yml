@@ -1,0 +1,4 @@
+policy:
+  forbidden_paths:
+  - vendor/**
+  - secrets.txt

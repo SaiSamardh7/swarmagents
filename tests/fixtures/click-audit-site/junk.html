@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Leftover-junk fixture for tests/test_click_audit.py. The first block is junk the scan
+     must report; the second is look-alike content it must leave alone. -->
+<html lang="en"><head><meta charset="utf-8"><title>Vite + React</title></head><body>
+<h1>Our team</h1>
+
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+<p>Total: $NaN</p>
+<p>Profile: [object Object]</p>
+<p>Welcome back, {{ user.firstName }}</p>
+<p>TODO: write the pricing copy</p>
+<img src="missing-photo.png" alt="Team photo" width="120" height="80">
+<img src="placeholder-hero.svg" alt="Hero" width="120" height="80">
+<a id="signup" href="https://example.com/signup" data-expect="skipped">Sign up</a>
+<section style="min-height:120px;border:1px dashed #ccc"></section>
+<h2></h2>
+
+<p>We test the null hypothesis before every launch.</p>
+<p>Plans start at $25 a month.</p>
+<pre><code>let name = undefined; console.log(`${name}`);</code></pre>
+<p style="display:none">Lorem ipsum in a hidden paragraph</p>
+
+<button id="greet" data-expect="junk">Greet</button>
+<button id="greet-ok" data-expect="works">Greet Sam</button>
+<p id="out"></p>
+<script>
+  const user = {};
+  document.getElementById('greet').onclick = () => { document.getElementById('out').textContent = `Hello, ${user.name}`; };
+  document.getElementById('greet-ok').onclick = () => { document.getElementById('out').textContent = 'Hello, Sam'; };
+</script>
+</body></html>

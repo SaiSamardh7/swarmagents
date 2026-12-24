@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Defects</title>
+<style>
+  body { font: 16px sans-serif; color: #111; background: #fff; }
+  .nofocus:focus { outline: none; }
+  .fakebtn { cursor: pointer; display: inline-block; padding: 6px 10px; background: #0b57d0; color: #fff; }
+  .faint { color: #aaaaaa; }
+  .grad { background: linear-gradient(90deg, #000, #fff); color: #888; }
+</style></head>
+<body>
+  <h1>Planted defects</h1>
+  <h1>A second top heading</h1>
+  <h3>Skipped a level</h3>
+  <p id="dup">First paragraph with a duplicated id.</p>
+  <p id="dup">Second paragraph with the same id.</p>
+  <img id="noalt" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="24" height="24">
+  <button id="noname" type="button"><svg aria-hidden="true" width="16" height="16"><rect width="16" height="16"/></svg></button>
+  <input id="nolabel" type="text" placeholder="Email address">
+  <a id="positive" href="#positive" tabindex="1">Positive tabindex link</a>
+  <a id="nofocus" class="nofocus" href="#nofocus">Link with its focus ring removed</a>
+  <button id="skipped" type="button" tabindex="-1">Never reached by Tab</button>
+  <div id="fakebtn" class="fakebtn" onclick="void 0">Buy now</div>
+  <p id="faint" class="faint">Pale gray text that is too faint to read.</p>
+  <p id="grad" class="grad">Text over a gradient cannot be judged.</p>
+  <div id="modal">
+    <button id="t1" type="button">Trap one</button>
+    <button id="t2" type="button">Trap two</button>
+  </div>
+  <script>
+    document.getElementById('modal').addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && !e.shiftKey && document.activeElement === document.getElementById('t2')) {
+        e.preventDefault();
+        document.getElementById('t1').focus();
+      }
+    });
+  </script>
+  <a id="next" href="no-heading.html">Next page</a>
+</body></html>

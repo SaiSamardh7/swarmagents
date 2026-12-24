@@ -1,0 +1,4 @@
+run_id: planted-duplicate
+items:
+  - {id: A-01, title: first, status: ready, wave: 1, depends_on: [], writes: [src/a.py]}
+  - {id: A-01, title: second, status: ready, wave: 1, depends_on: [], writes: [src/b.py]}

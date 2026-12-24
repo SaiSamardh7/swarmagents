@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GET leak</title>
+<link rel="stylesheet" href="__OTHER__/style.css"></head>
+<body>
+<img src="__OTHER__/pixel.png" alt="" width="1" height="1">
+<form id="f-get">
+  <label>Email <input type="email" name="email"></label>
+  <button type="submit">Send</button><div id="o" role="status"></div>
+</form>
+<script>
+document.getElementById('f-get').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = e.target.elements.email.value;
+  fetch('__OTHER__/collect-get?e=' + encodeURIComponent(v)).catch(() => {});
+  document.getElementById('o').textContent = 'Thanks';
+});
+</script>
+</body></html>

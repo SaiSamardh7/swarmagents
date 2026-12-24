@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Clean look-alikes</title>
+<style>
+  body { font: 16px sans-serif; color: #111; background: #fff; margin: 0; }
+  .skip { position: absolute; left: -9999px; top: 0; }
+  .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px; }
+  .fancy { outline: none; padding: 6px 10px; border: 1px solid #333; background: #fff; color: #111; }
+  .fancy:focus-visible { box-shadow: 0 0 0 3px #0645ad; }
+  .custom { display: inline-block; cursor: pointer; padding: 6px 10px; background: #0b57d0; color: #fff; }
+  .okgray { color: #767676; }
+  .dark { background: #1a1a2e; padding: 8px; }
+  .dark p { color: #f0f0f0; margin: 0; }
+  .large { font-size: 28px; color: #919191; margin: 0; }
+  .card { cursor: pointer; padding: 8px; border: 1px solid #ccc; }
+</style></head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><nav><a href="#main">Home</a> <a href="#about"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="16" height="16" alt="About us"></a></nav></header>
+  <main id="main">
+    <h1>Clean page</h1>
+    <h2 id="about">Look-alikes that must stay clean</h2>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="24" height="24" alt="">
+    <div id="custom" class="custom" role="button" tabindex="0">Custom button</div>
+    <button id="fancy" class="fancy" type="button">Custom focus style</button>
+    <div class="card" onclick="void 0"><a href="#about">Card link keeps the keyboard path</a></div>
+    <button type="button" aria-label="Close"><svg aria-hidden="true" width="16" height="16"><rect width="16" height="16"/></svg></button>
+    <button type="button" disabled>Disabled</button>
+    <button type="button" hidden>Hidden</button>
+    <label for="email">Email</label> <input id="email" type="text" placeholder="you@example.com">
+    <label>Name <input type="text"></label>
+    <input type="search" aria-label="Search">
+    <p class="okgray">Gray text at 4.5:1 or better.</p>
+    <div class="dark"><p>Light text on a dark ancestor background.</p></div>
+    <p class="large">Large text at about 3.1:1</p>
+    <h3>Sequential heading</h3>
+    <p>Body text with <a href="#about">an ordinary link</a>.</p>
+  </main>
+  <script>
+    document.getElementById('custom').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+    });
+  </script>
+</body></html>

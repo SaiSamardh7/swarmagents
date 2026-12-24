@@ -85,6 +85,7 @@ acceptance_criteria: [AC-ID]
 expected_artifacts: [path or output]
 verification: [command or observable check]
 status: ready|active|blocked|review|done
+rationale: string|null    # optional: why this is its own item and why this role and model tier
 ```
 
 Before dispatch, verify that concurrently active work items do not have overlapping write scopes or incompatible interface versions. Broad read scopes are allowed; broad write scopes are not. Reject a vague work item before execution begins: if the objective, ownership, or acceptance criteria are not concrete enough for a fresh worker to act on, repair the item — do not dispatch and hope.
@@ -107,6 +108,7 @@ shared_contracts:
     version: string
     artifact: path
 ready_tasks: [task_id]
+rationale: string|null    # optional: why these items run together in one wave
 barrier_checks:
   - interface compatibility
   - ownership conflicts
@@ -208,6 +210,17 @@ checks:
     command: string
     result: pass|fail|warning
     evidence: artifact path or concise output
+click_audit:            # required when the product has a clickable UI
+  ran: true|false       # false needs a reason in exceptions
+  report: path to the click audit's index.html
+  counts: {works: n, dead: n, error: n, broken: n, junk: n, blocked: n, skipped: n}
+  page_junk: n          # leftover placeholder text, undefined/NaN, broken images, ...
+sandbox_test:           # required when the candidate can be installed or run
+  ran: true|false       # false needs a reason in exceptions
+  scale: quick|standard|full|custom|null
+  scale_chosen_by: user # the only valid value; quote or cite the user's answer
+  report: path to the sandbox test's index.html, one per lane
+  not_verified: [phase] # every phase reported as phase-not-run
 defects:
   - severity: critical|high|medium|low
     reproduction: string

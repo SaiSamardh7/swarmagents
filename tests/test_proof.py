@@ -137,7 +137,7 @@ class TestAllMarkdownLinks(unittest.TestCase):
                 continue
             text = md.read_text(encoding="utf-8")
             for label, target in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", text):
-                if target.startswith(("http://", "https://", "#", "mailto:")):
+                if target.startswith(("http://", "https://", "#", "mailto:", "data:")):
                     continue
                 if not (md.parent / target.split("#")[0]).resolve().exists():
                     broken.append(f"{md.relative_to(ROOT)}: [{label}]({target})")

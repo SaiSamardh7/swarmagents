@@ -1,0 +1,18 @@
+wave_id: WAVE-01
+objective: backend slices
+max_concurrency: 2
+mode: lean
+budget_checkpoint:
+  worker_launches_used: 0
+  worker_launches_remaining: null
+  tokens_used: null
+  cost_used: null
+  status: unknown
+shared_contracts:
+  - {name: orders-api, version: "1.0", artifact: contracts/orders.yml}
+ready_tasks: [BE-01]
+rationale: the two items touch different files and share only the orders API
+barrier_checks:
+  - interface compatibility
+  - ownership conflicts
+status: planned

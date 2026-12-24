@@ -1,0 +1,136 @@
+name: swarmagents check
+description: Run every swarmagents check (click, accessibility, layout, launch, forms, performance, docs, secrets, dependencies) and report the result.
+author: swarmagents
+
+inputs:
+  site:
+    description: URL, built directory or HTML file for the page checks. Local or staging only; click_audit and form_audit really click and submit.
+    required: false
+    default: ""
+  docs:
+    description: Space-separated Markdown documents for doc_audit and cite_audit.
+    required: false
+    default: ""
+  project:
+    description: Project directory for secret_scan and dep_audit.
+    required: false
+    default: "."
+  config:
+    description: Path to a check.py JSON config file (extra arguments per check, enabled flags).
+    required: false
+    default: ""
+  strict:
+    description: Fail the step when any check has a failing finding.
+    required: false
+    default: "true"
+  install-playwright:
+    description: Install Playwright and Chromium (needed by the page checks and the PDF).
+    required: false
+    default: "true"
+  comment:
+    description: On pull requests, create or update one summary comment. The calling job needs pull-requests write permission.
+    required: false
+    default: "true"
+  python-version:
+    description: Python version to use.
+    required: false
+    default: "3.12"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install Playwright and Chromium
+      if: ${{ inputs.install-playwright == 'true' }}
+      shell: bash
+      run: |
+        python -m pip install playwright
+        python -m playwright install --with-deps chromium
+
+    - name: Run swarmagents checks
+      id: run
+      shell: bash
+      env:
+        INPUT_SITE: ${{ inputs.site }}
+        INPUT_DOCS: ${{ inputs.docs }}
+        INPUT_PROJECT: ${{ inputs.project }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        out="$RUNNER_TEMP/swarmagents-check"
+        args=(run -o "$out")
+        if [ -n "$INPUT_SITE" ]; then args+=(--site "$INPUT_SITE"); fi
+        if [ -n "$INPUT_DOCS" ]; then
+          read -r -a docs <<< "$INPUT_DOCS"
+          args+=(--docs "${docs[@]}")
+        fi
+        if [ -n "$INPUT_PROJECT" ]; then args+=(--project "$INPUT_PROJECT"); fi
+        if [ -n "$INPUT_CONFIG" ]; then args+=(--config "$INPUT_CONFIG"); fi
+        if [ "$INPUT_STRICT" = "true" ]; then args+=(--strict); fi
+        echo "out=$out" >> "$GITHUB_OUTPUT"
+        status=0
+        python "$ACTION_PATH/../../../skills/swarmagents/scripts/check.py" "${args[@]}" || status=$?
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+
+    - name: Write job summary and comment text
+      if: ${{ always() }}
+      shell: bash
+      env:
+        OUT_DIR: ${{ steps.run.outputs.out }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        if [ -f "$OUT_DIR/results.json" ]; then
+          python "$ACTION_PATH/../../../skills/swarmagents/scripts/check.py" comment "$OUT_DIR" > "$RUNNER_TEMP/swarmagents-comment.md"
+          cat "$RUNNER_TEMP/swarmagents-comment.md" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "swarmagents check produced no report." | tee "$RUNNER_TEMP/swarmagents-comment.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Upload report
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: swarmagents-check-report
+        path: ${{ steps.run.outputs.out }}
+        if-no-files-found: ignore
+
+    - name: Create or update the pull request comment
+      if: ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      continue-on-error: true
+      uses: actions/github-script@v7
+      env:
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        BASE_REPO: ${{ github.repository }}
+      with:
+        script: |
+          if (process.env.HEAD_REPO !== process.env.BASE_REPO) {
+            core.notice('Pull request from a fork: the token is read-only, so no comment is posted. See the job summary and the report artifact.');
+            return;
+          }
+          try {
+          const fs = require('fs');
+          const body = fs.readFileSync(`${process.env.RUNNER_TEMP}/swarmagents-comment.md`, 'utf8');
+          const marker = '<!-- swarmagents-check -->';
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+          const mine = comments.find(c => c.body && c.body.includes(marker));
+          if (mine) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+          } catch (err) {
+            core.warning(`Could not post the pull request comment: ${err.message}`);
+          }
+
+    - name: Pass on the check result
+      if: ${{ always() }}
+      shell: bash
+      env:
+        CHECK_STATUS: ${{ steps.run.outputs.status }}
+      run: exit "${CHECK_STATUS:-2}"

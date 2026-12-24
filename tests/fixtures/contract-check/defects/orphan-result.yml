@@ -1,0 +1,8 @@
+task_id: ZZ-77
+status: success
+summary: did something nobody planned
+artifacts: []
+changes: []
+verification: {commands: [], result: none}
+blockers: []
+next_actions: []

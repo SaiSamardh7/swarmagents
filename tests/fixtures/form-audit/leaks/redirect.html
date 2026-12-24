@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Redirect leak</title></head>
+<body>
+<!-- /go307 is on this origin and answers a POST with 307 to __OTHER__/collect-307. -->
+<form id="f-redirect" action="/go307" method="post">
+  <label>Email <input type="email" name="email"></label>
+  <button type="submit">Join</button>
+</form>
+</body></html>
